@@ -1,0 +1,3179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <link rel="icon" href="data:,">
+  <title>DinnerDash - Meal Planner</title>
+  <script>
+    // Load saved theme immediately before page renders
+    (function() {
+      const savedTheme = localStorage.getItem('colorTheme') || 'pink';
+      const themes = {
+        pink: { bg: '#F8F8F8' },
+        blue: { bg: '#F8F8F8' },
+        green: { bg: '#F8F8F8' },
+        yellow: { bg: '#F8F8F8' }
+      };
+      const theme = themes[savedTheme] || themes.pink;
+      document.documentElement.style.background = theme.bg;
+      if (document.body) {
+        document.body.style.background = theme.bg;
+      }
+    })();
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: #F8F8F8;
+      color: #2D2D2D;
+      min-height: 100vh;
+      padding: 0;
+      padding-bottom: 80px;
+      width: 100%;
+      user-select: none;
+      overflow-x: hidden;
+    }
+
+    h1 {
+      color: #3D3D3D;
+      margin-bottom: 20px;
+      border-bottom: 3px solid #F7941D;
+      padding-bottom: 10px;
+      font-size: 32px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    h2 {
+      color: #3D3D3D;
+      margin: 30px 0 15px 0;
+      font-size: 24px;
+      text-align: center;
+    }
+
+    .section {
+      background: #F8F8F8;
+      padding: 20px 15px 15px 15px;
+      border-radius: 0;
+      margin: 0;
+      box-shadow: none;
+      border: none;
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0;
+      width: 100%;
+      pointer-events: none;
+    }
+
+    .section.active {
+      display: block !important;
+      visibility: visible !important;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Critical: Fix bottom nav position before external CSS loads */
+    .bottom-nav {
+      position: fixed !important;
+      bottom: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      z-index: 1000;
+      background: #F8F8F8;
+      transform: translate3d(0, 0, 0);
+      -webkit-transform: translate3d(0, 0, 0);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    
+    .section:not(.home-section) {
+      min-height: 100vh;
+      padding-bottom: 100px;
+    }
+
+    /* Home Page Styles */
+    .home-section {
+      background: transparent;
+    }
+    
+    .home-section.active {
+      display: flex !important;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100vh - 200px);
+      padding: 40px 15px;
+      gap: 30px;
+      margin: 0;
+      text-align: center;
+      width: 100%;
+    }
+
+    .nav-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+      width: 100%;
+      max-width: 400px;
+      align-items: center;
+      margin: 0 auto;
+    }
+
+    .nav-button {
+      background: #F7941D;
+      border: none;
+      color: white;
+      padding: 35px 30px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 18px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      user-select: none;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+      width: 100%;
+      max-width: 350px;
+      text-align: center;
+      border: 1px solid #E0E0E0;
+      margin: 0 auto;
+      will-change: transform;
+    }
+
+    .nav-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .nav-button:active {
+      transform: translateY(-2px);
+    }
+
+    .nav-button .icon {
+      font-size: 48px;
+      display: block;
+      margin-bottom: 15px;
+      opacity: 0.9;
+    }
+
+    /* Back Button */
+    .back-button-container {
+      position: fixed;
+      top: 20px;
+      left: 15px;
+      z-index: 100;
+      -webkit-tap-highlight-color: transparent !important;
+    }
+    .back-button,
+    .back-button:hover,
+    .back-button:focus,
+    .back-button:active {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 28px !important;
+      height: 28px !important;
+      padding: 4px !important;
+      cursor: pointer !important;
+      background: #E0E0E0 !important;
+      border: none !important;
+      border-radius: 50% !important;
+      box-shadow: none !important;
+      outline: none !important;
+      -webkit-tap-highlight-color: transparent !important;
+      -webkit-appearance: none !important;
+      -moz-appearance: none !important;
+      appearance: none !important;
+      user-select: none !important;
+      -webkit-user-select: none !important;
+    }
+
+    .back-button:hover {
+      background: #D0D0D0 !important;
+    }
+
+    .back-button svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: #F7941D;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Remove tap highlight from entire recipe detail section */
+    #recipe-detail-section,
+    #recipe-detail-section * {
+      -webkit-tap-highlight-color: transparent !important;
+    }
+
+    /* Meal Forms */
+    .quick-add-form {
+      background: #FFFFFF;
+      padding: 25px;
+      border-radius: 20px;
+      margin-bottom: 25px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+      border: 1px solid #E0E0E0;
+    }
+
+    .quick-add-form h3 {
+      margin-bottom: 20px;
+      color: #3D3D3D;
+      text-align: center;
+      font-weight: 600;
+      font-size: 18px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #3D3D3D;
+      font-size: 14px;
+    }
+
+    .form-group input, .form-group textarea {
+      width: 100%;
+      padding: 12px 18px;
+      border: 1px solid #E0E0E0;
+      border-radius: 20px;
+      font-size: 14px;
+      font-family: 'Quicksand', sans-serif;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+      color: #3D3D3D;
+      background: white;
+    }
+
+    .form-group input:focus, .form-group textarea:focus {
+      outline: none;
+      border-color: #2D2D2D;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    }
+
+    .form-group textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    .quick-add-form form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 0;
+    }
+
+    .quick-add-form input {
+      flex: 1;
+      margin-bottom: 0;
+    }
+
+    /* Meals Grid */
+    .meals-display h3 {
+      color: #3D3D3D;
+      margin: 30px 0 20px 0;
+      font-size: 20px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .meals-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 25px;
+    }
+
+    .meal-card {
+      display: flex;
+      align-items: center;
+      background: white;
+      border-radius: 14px;
+      padding: 9px 16px;
+      position: relative;
+      gap: 10px;
+      border: none;
+      box-shadow: 0 0.5px 6px rgba(0, 0, 0, 0.025);
+    }
+
+    .meal-card.custom {
+      background: #FFFFFF;
+    }
+
+    .meal-card:hover {
+      transform: none;
+    }
+
+    .meal-card h4 {
+      color: #2D2D2D;
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 600;
+    }
+
+    .meal-card p {
+      margin-bottom: 0;
+      font-size: 11px;
+      line-height: 1;
+      color: #999;
+    }
+
+    .meal-card .ingredients-preview {
+      color: #999;
+      font-size: 11px;
+      font-style: normal;
+    }
+
+    .meal-card-buttons {
+      display: none;
+    }
+
+    .edit-btn, .remove-btn {
+      background: #F7941D;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 10px rgba(246, 193, 199, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .edit-btn {
+      background: #F7941D;
+    }
+
+    .edit-btn:hover {
+      background: #E07A10;
+      transform: scale(1.1);
+    }
+
+    .remove-btn:hover {
+      background: #F4B0B7;
+      transform: scale(1.1);
+    }
+
+    form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 14px 18px;
+      border: 1px solid #E0E0E0;
+      border-radius: 20px;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.3s ease;
+      background: white;
+      color: #3D3D3D;
+      font-family: 'Quicksand', sans-serif;
+    }
+
+    input[type="text"]:focus {
+      border-color: #2D2D2D;
+      box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.15);
+    }
+
+    button {
+      background: #F7941D;
+      border: none;
+      color: white;
+      padding: 12px 18px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 16px;
+      user-select: none;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+      border: 1px solid #E0E0E0;
+      font-family: 'Quicksand', sans-serif;
+      touch-action: manipulation;
+    }
+
+    button:not(.btn-secondary-action):not(.btn-tertiary):active {
+      transform: none;
+      transition: none;
+    }
+
+    button:not(.btn-secondary-action):not(.btn-tertiary):focus {
+      outline: none !important;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+      background: #F7941D;
+    }
+    
+    .btn-secondary-action:active,
+    .btn-secondary-action:focus {
+      outline: none !important;
+      -webkit-tap-highlight-color: transparent !important;
+    }
+
+    /* Plain text discard button - no pill styling */
+    #confirm-discard-btn,
+    #confirm-discard-btn:hover,
+    #confirm-discard-btn:active,
+    #confirm-discard-btn:focus {
+      background: transparent !important;
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      color: #2D2D2D !important;
+      transform: none !important;
+    }
+
+    .btn-generate {
+      width: 100%;
+      padding: 18px;
+      font-size: 18px;
+      margin-bottom: 25px;
+      background: #F7941D;
+      border-radius: 20px;
+      border: none;
+      color: white;
+    }
+    
+    .btn-generate.week {
+      background: linear-gradient(to bottom, #FAF8F5 0%, #F0EBE5 100%) !important;
+      color: #2D2D2D !important;
+      border: 1.5px solid #F7941D !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08) !important;
+    }
+    
+    .btn-generate.week:disabled {
+      opacity: 0.5 !important;
+    }
+    
+    .btn-generate.single {
+      background: linear-gradient(to bottom, #FAF8F5 0%, #F0EBE5 100%) !important;
+      color: #2D2D2D !important;
+      border: 1.5px solid #F7941D !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08) !important;
+    }
+    
+    .btn-generate.single:disabled {
+      opacity: 0.5 !important;
+    }
+    
+    .btn-generate:hover {
+      background: #E07A10;
+    }
+    
+    .btn-generate.week:hover {
+      background: linear-gradient(to bottom, #F5F0EB 0%, #EBE6E0 100%) !important;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12) !important;
+    }
+    
+    .btn-generate.single:hover {
+      background: linear-gradient(to bottom, #F5F0EB 0%, #EBE6E0 100%) !important;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12) !important;
+    }
+    
+    .btn-generate:active,
+    .btn-generate:focus {
+      background: #F7941D;
+      outline: none !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2) !important;
+    }
+    
+    .btn-generate.week:active,
+    .btn-generate.week:focus {
+      background: linear-gradient(to bottom, #EBE6E0 0%, #E5E0DA 100%) !important;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1) !important;
+    }
+    
+    .btn-generate.single:active,
+    .btn-generate.single:focus {
+      background: linear-gradient(to bottom, #EBE6E0 0%, #E5E0DA 100%) !important;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1) !important;
+    }
+    
+    .btn-generate.primary-cta {
+      background: #F7941D !important;
+      color: white !important;
+      box-shadow: 0 4px 12px rgba(247, 148, 29, 0.35) !important;
+      border: none !important;
+    }
+    
+    .btn-generate.primary-cta:hover {
+      background: #E07A10 !important;
+      box-shadow: 0 5px 15px rgba(247, 148, 29, 0.4) !important;
+    }
+    
+    .btn-generate.primary-cta:active,
+    .btn-generate.primary-cta:focus {
+      background: #D06A00 !important;
+      box-shadow: 0 2px 8px rgba(247, 148, 29, 0.3) !important;
+    }
+    
+    .btn-generate.primary-cta:disabled {
+      opacity: 0.5 !important;
+    }
+    
+    .btn-tertiary {
+      background: transparent !important;
+      color: #666666 !important;
+      border: none !important;
+      padding: 12px 24px;
+      font-size: 16px;
+      font-weight: 600;
+      font-family: 'Quicksand', sans-serif;
+      border-radius: 20px;
+      cursor: pointer;
+      box-shadow: none !important;
+      transition: all 0.2s ease;
+    }
+    
+    .btn-tertiary:hover {
+      background: rgba(0, 0, 0, 0.03) !important;
+      border-color: #AAAAAA !important;
+    }
+
+    /* Disable browser tap highlight for action links */
+    .meal-action-link {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      outline: none;
+    }
+
+    .meal-action-link:active {
+      opacity: 0.6;
+      transition: opacity 0.05s ease;
+    }
+    
+    .btn-tertiary:active,
+    .btn-tertiary:focus {
+      background: rgba(0, 0, 0, 0.05) !important;
+      outline: none !important;
+    }
+    
+    .btn-generate.secondary {
+      background: #FBAA4A !important;
+      border: none !important;
+      color: white !important;
+      box-shadow: none !important;
+    }
+    
+    .btn-generate.secondary:hover {
+      background: #F99D35 !important;
+    }
+    
+    .btn-generate.secondary:active,
+    .btn-generate.secondary:focus {
+      background: #FBAA4A !important;
+    }
+    
+    #upload-recipe-btn {
+      background: #FBAA4A !important;
+      color: white !important;
+    }
+    
+    #upload-recipe-btn:hover {
+      background: #F99D35 !important;
+    }
+    
+    #upload-recipe-btn:active,
+    #upload-recipe-btn:focus {
+      background: #FBAA4A !important;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li:not(.simple-grocery-list li) {
+      background: #FFFFFF;
+      margin-bottom: 12px;
+      padding: 15px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      border: 1px solid #E0E0E0;
+      transition: all 0.3s ease;
+      color: #3D3D3D;
+    }
+
+    li:not(.simple-grocery-list li):hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    /* Simple grocery list items - clean, minimal styling */
+    .simple-grocery-list li {
+      background: transparent !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      border: none !important;
+    }
+
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .item-name {
+      flex: 1;
+      font-weight: 500;
+    }
+
+    .check-item {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      accent-color: #ff69b4;
+    }
+
+    .delete-button {
+      background: #F7941D;
+      border: none;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 16px;
+      user-select: none;
+      transition: all 0.3s ease;
+      min-width: 40px;
+    }
+
+    .delete-button:hover {
+      transform: scale(1.05);
+      background: #F4B0B7;
+    }
+
+    .quantity-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 10px;
+      background: rgba(0, 0, 0, 0.08);
+      padding: 4px 8px;
+      border-radius: 20px;
+      user-select: none;
+    }
+
+    .quantity-controls button {
+      background: #F7941D;
+      padding: 4px 8px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 16px;
+      line-height: 1;
+      user-select: none;
+      min-width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+
+    .quantity-controls span {
+      min-width: 30px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 16px;
+      color: #3D3D3D;
+      user-select: none;
+    }
+
+    .price-button {
+      background: #F7941D;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      margin: 0;
+      white-space: nowrap;
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .price-display {
+      background: rgba(0, 0, 0, 0.15);
+      color: #3D3D3D;
+      padding: 10px 16px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: bold;
+      margin: 0;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .price-button:hover {
+      transform: scale(1.05);
+      background: #F4B0B7;
+    }
+
+    .price-display:hover {
+      background: rgba(0, 0, 0, 0.2);
+      transform: scale(1.05);
+    }
+
+    #total-price {
+      background: #F7941D;
+      color: white;
+      font-weight: bold;
+      font-size: 22px;
+      margin-bottom: 20px;
+      text-align: center;
+      padding: 15px;
+      border-radius: 20px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    }
+
+    .generated-meals {
+      background: transparent !important;
+      padding: 0;
+      margin-bottom: 20px;
+    }
+
+    .generated-meals h3 {
+      color: #2D2D2D;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .generated-meals ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      gap: 4px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .generated-meals ul li {
+      background: white;
+      border-radius: 14px;
+      padding: 11px 16px;
+      box-shadow: 0 0.5px 6px rgba(0, 0, 0, 0.025);
+      border: none;
+      margin-bottom: 4px;
+    }
+
+
+
+    .price-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10001;
+      overflow-y: auto;
+      padding: 20px 0;
+    }
+
+    .price-modal-content {
+      background: #FFFFFF;
+      padding: 30px;
+      border-radius: 20px;
+      text-align: center;
+      max-width: 90%;
+      max-width: 350px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      border: 1px solid #E0E0E0;
+      margin: auto;
+      max-height: calc(100vh - 40px);
+      max-height: calc(100dvh - 40px);
+      overflow-y: auto;
+    }
+
+    .price-modal-content h3 {
+      color: #2D2D2D;
+      margin-bottom: 15px;
+    }
+
+    .price-modal-content input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #E0E0E0;
+      border-radius: 20px;
+      font-size: 16px;
+      margin-bottom: 20px;
+      text-align: center;
+      color: #3D3D3D;
+      font-family: 'Quicksand', sans-serif;
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .modal-buttons button {
+      padding: 4px 22px;
+      height: 28px;
+      box-sizing: border-box;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-buttons {
+      align-items: center !important;
+    }
+    
+
+    #docked-grocery-btn button {
+      background: #FFFFFF !important;
+      color: #2D2D2D !important;
+      border: 2px solid #F7941D !important;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08) !important;
+      padding: 7px 28px !important;
+    }
+
+    /* Custom Alert Modal */
+    .custom-alert-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10001;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .custom-alert-modal.show {
+      display: flex;
+      opacity: 1;
+    }
+
+    .custom-alert-content {
+      background: #FFFFFF;
+      padding: 35px 30px;
+      border-radius: 20px;
+      text-align: center;
+      max-width: 90%;
+      max-width: 450px;
+      min-width: 300px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+      border: 2px solid #E0E0E0;
+      position: relative;
+      transform: scale(0.7);
+      transition: transform 0.3s ease;
+    }
+
+    .custom-alert-modal.show .custom-alert-content {
+      transform: scale(1);
+    }
+
+    .alert-icon {
+      font-size: 36px;
+      margin-bottom: 16px;
+      display: block;
+      line-height: 1;
+      opacity: 0.85;
+    }
+
+    .alert-icon.success {
+      color: #66BB6A;
+    }
+
+    .alert-icon.error {
+      color: #F44336;
+    }
+
+    .alert-icon.warning {
+      color: #FF9800;
+    }
+
+    .alert-icon.info {
+      color: #2196F3;
+    }
+
+    #alert-title {
+      color: #3D3D3D;
+      font-size: 22px;
+      margin-bottom: 15px;
+      font-weight: 600;
+    }
+
+    #alert-message {
+      color: #666666;
+      font-size: 16px;
+      line-height: 1.5;
+      margin-bottom: 25px;
+    }
+
+    .alert-buttons {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+    }
+
+    .alert-buttons button {
+      padding: 12px 25px;
+      border: none;
+      border-radius: 20px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+      font-family: 'Quicksand', sans-serif;
+    }
+
+    #discard-confirm-modal h3 {
+      color: #3D3D3D;
+      font-size: 22px;
+      margin-bottom: 0;
+      font-weight: 600;
+    }
+
+    #discard-confirm-modal p {
+      color: #666666;
+      font-size: 16px;
+      line-height: 1.5;
+      margin-bottom: 25px;
+    }
+
+    .discard-buttons {
+      flex-direction: column;
+      gap: 10px !important;
+    }
+
+    .discard-btn-save {
+      background: #F7941D !important;
+      color: #FFFFFF !important;
+      width: 100%;
+    }
+
+    .discard-btn-discard {
+      background: #F5F5F5 !important;
+      color: #E74C3C !important;
+      box-shadow: none !important;
+      width: 100%;
+    }
+
+    .discard-btn-discard:active {
+      opacity: 0.7;
+    }
+
+    .discard-btn-cancel {
+      background: none !important;
+      color: #999999 !important;
+      box-shadow: none !important;
+      font-size: 14px !important;
+      padding: 8px 0 !important;
+      width: 100%;
+    }
+
+    .discard-btn-cancel:active {
+      opacity: 0.7;
+    }
+
+    .aisle-tag {
+      background: #F7941D;
+      color: white;
+      padding: 3px 8px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-left: 8px;
+    }
+
+    .aisle-header {
+      background: transparent;
+      color: #F7941D;
+      padding: 10px 0;
+      border-radius: 0;
+      margin: 15px 0 5px 0;
+      text-align: left;
+      text-transform: uppercase;
+      font-weight: 600;
+      font-size: 16px;
+      box-shadow: none;
+    }
+
+    #alert-ok-btn {
+      background: #F7941D;
+      color: white;
+      min-width: 80px;
+    }
+
+    #alert-ok-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .section-content {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .meals-display {
+      flex: 1;
+      background: transparent;
+      padding: 0;
+      margin-bottom: 20px;
+    }
+
+    .theme-button {
+      width: 60px;
+      height: 60px;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      border: 3px solid transparent;
+    }
+
+    .theme-button:hover {
+      transform: translateY(-3px) scale(1.1);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .theme-button.active {
+      border-color: #3D3D3D;
+      transform: scale(1.1);
+    }
+
+    .theme-button.active::after {
+      content: '✓';
+      position: absolute;
+      bottom: -8px;
+      right: -8px;
+      background: #3D3D3D;
+      color: white;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .aisle-suggestion {
+      background: #F7941D;
+      color: #3D3D3D;
+      padding: 6px 12px;
+      border-radius: 15px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      border: 1px solid #E0E0E0;
+    }
+
+    .aisle-suggestion:hover {
+      background: #F7941D;
+      color: white;
+      transform: translateY(-1px);
+    }
+
+    .aisle-management-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #FFFFFF;
+      padding: 12px 15px;
+      border-radius: 15px;
+      margin-bottom: 8px;
+      border: 1px solid #E0E0E0;
+      transition: all 0.3s ease;
+    }
+
+    .aisle-management-item:hover {
+      background: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .aisle-name {
+      font-weight: 500;
+      color: #3D3D3D;
+      flex: 1;
+    }
+
+    .aisle-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .edit-aisle-btn, .delete-aisle-btn {
+      background: #F7941D;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .delete-aisle-btn {
+      background: #F7941D;
+    }
+
+    .edit-aisle-btn:hover {
+      background: #E07A10;
+      transform: scale(1.1);
+    }
+
+    .delete-aisle-btn:hover {
+      background: #F4B0B7;
+      transform: scale(1.1);
+    }
+
+    .quick-aisle-dropdown {
+      position: relative;
+      z-index: 999998;
+    }
+
+    .aisle-button {
+      background: #E07A10;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 15px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+
+    .aisle-button:hover {
+      background: #947B99;
+      transform: scale(1.05);
+    }
+
+    .aisle-dropdown-content {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      background: white;
+      border: 1px solid #E0E0E0;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      z-index: 999999;
+      min-width: 180px;
+      max-width: 300px;
+      margin-top: 2px;
+      position: relative;
+    }
+
+    .aisle-display {
+      background: rgba(0, 0, 0, 0.15);
+      color: #3D3D3D;
+      padding: 6px 12px;
+      border-radius: 15px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+      border: 1px solid #E0E0E0;
+    }
+
+    .aisle-display:hover {
+      background: rgba(0, 0, 0, 0.2);
+      transform: scale(1.05);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .aisle-option {
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 13px;
+      color: #3D3D3D;
+      border-bottom: 1px solid #ECD5E3;
+      transition: all 0.3s ease;
+    }
+
+    .aisle-option:last-child {
+      border-bottom: none;
+      border-radius: 0 0 15px 15px;
+    }
+
+    .aisle-option:first-child {
+      border-radius: 15px 15px 0 0;
+    }
+
+    .aisle-option:hover {
+      background: #FFFFFF;
+      color: #2D2D2D;
+    }
+
+    .aisle-option.custom {
+      background: #F7941D;
+      color: #3D3D3D;
+      font-weight: 600;
+      font-style: italic;
+    }
+
+    .aisle-option.custom:hover {
+      background: #F7941D;
+      color: white;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 15px;
+      }
+
+      .section {
+        min-height: calc(100vh - 140px);
+      }
+
+      .home-section {
+        min-height: calc(100vh - 140px);
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+
+      h2 {
+        font-size: 20px;
+      }
+
+      .section {
+        padding: 15px;
+      }
+
+      form {
+        flex-direction: column;
+      }
+
+      input[type="text"] {
+        margin-bottom: 10px;
+      }
+
+      /* Mobile-specific grocery list item layout */
+      li:not(.simple-grocery-list li) {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        padding: 15px 12px;
+      }
+
+      .item-left {
+        justify-content: flex-start;
+        gap: 12px;
+        margin-bottom: 0;
+      }
+
+      .item-name {
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      /* Mobile controls container - try single row first, then two rows */
+      li > div:last-child {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        width: 100%;
+      }
+
+      /* Try to fit everything on one row */
+      li > div:last-child > div {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 4px;
+        width: 100%;
+      }
+
+      .quantity-controls {
+        margin: 0;
+        padding: 3px 6px;
+        background: rgba(0, 0, 0, 0.1);
+        border: 1px solid #E0E0E0;
+        border-radius: 12px;
+        flex-shrink: 0;
+        min-width: 60px;
+      }
+
+      .quantity-controls button {
+        width: 20px;
+        height: 20px;
+        font-size: 11px;
+        padding: 0;
+        border-radius: 50%;
+      }
+
+      .quantity-controls span {
+        min-width: 18px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      /* Ultra-compact aisle button */
+      .aisle-button {
+        padding: 4px 8px;
+        font-size: 10px;
+        border-radius: 12px;
+        white-space: nowrap;
+        flex-shrink: 0;
+        min-width: 45px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* Ultra-compact aisle display */
+      .aisle-display {
+        padding: 4px 8px;
+        font-size: 10px;
+        border-radius: 12px;
+        white-space: nowrap;
+        flex-shrink: 0;
+        max-width: 65px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* Ultra-compact price button/display */
+      .price-button, .price-display {
+        padding: 4px 8px;
+        font-size: 10px;
+        border-radius: 12px;
+        min-height: 24px;
+        flex: 1;
+        min-width: 45px;
+        max-width: 60px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* Ultra-compact delete button */
+      .delete-button {
+        padding: 4px 6px;
+        font-size: 12px;
+        border-radius: 12px;
+        min-width: 28px;
+        min-height: 24px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* Alternative: If one row is too cramped, use two compact rows */
+      @media (max-width: 480px) {
+        li > div:last-child {
+          gap: 4px;
+        }
+
+        li > div:last-child > div:first-child {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 8px;
+        }
+
+        li > div:last-child > div:last-child {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 8px;
+        }
+
+        /* Row 1: Quantity and Aisle */
+        .quantity-controls {
+          min-width: 65px;
+        }
+
+        .aisle-button, .aisle-display {
+          flex: 1;
+          max-width: none;
+          min-width: 60px;
+        }
+
+        /* Row 2: Price and Delete */
+        .price-button, .price-display {
+          flex: 1;
+          max-width: none;
+          min-width: 60px;
+        }
+
+        .delete-button {
+          min-width: 35px;
+        }
+      }
+
+
+
+      .nav-grid {
+        max-width: 350px;
+      }
+
+      .nav-button {
+        padding: 30px 25px;
+        font-size: 16px;
+        max-width: 100%;
+      }
+
+      .nav-button .icon {
+        font-size: 40px;
+      }
+
+      .home-section {
+        min-height: 400px;
+        padding: 30px 15px;
+      }
+
+      /* Mobile dropdown positioning */
+      .quick-aisle-dropdown {
+        position: relative;
+        z-index: 999998;
+      }
+
+      .aisle-dropdown-content {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 999999;
+        min-width: 250px;
+        max-width: 90vw;
+        width: auto;
+        margin-top: 0;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+        background: white;
+        border: 2px solid #E0E0E0;
+      }
+
+      .quick-aisle-dropdown {
+        position: relative;
+        z-index: 999998;
+      }
+
+      .aisle-option {
+        padding: 12px 16px;
+        font-size: 14px;
+        text-align: center;
+      }
+    }
+
+    /* Sticky App Header - stays attached to content during scroll */
+    .app-header {
+      position: sticky;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 80px;
+      min-height: 80px;
+      flex-shrink: 0;
+      background: #F8F8F8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      z-index: 10000;
+      border-bottom: none;
+    }
+
+    .app-header-left {
+      width: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      z-index: 1;
+    }
+
+    .app-header-title {
+      position: absolute;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 34px;
+      font-weight: 700;
+      color: #2D2D2D;
+      margin: 0;
+      padding: 0;
+      border: none;
+      pointer-events: none;
+      font-family: 'Quicksand', sans-serif;
+    }
+
+    .header-cancel-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0 !important;
+      font-size: 15px !important;
+      font-weight: 600 !important;
+      font-family: 'Quicksand', sans-serif !important;
+      background: none !important;
+      background-color: transparent !important;
+      color: #8E8E93 !important;
+      border: none !important;
+      border-radius: 0 !important;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent !important;
+      box-shadow: none !important;
+      transition: none !important;
+      z-index: 1;
+      -webkit-appearance: none !important;
+      appearance: none !important;
+    }
+
+    .header-cancel-btn:hover,
+    .header-cancel-btn:active,
+    .header-cancel-btn:focus {
+      background: none !important;
+      background-color: transparent !important;
+      box-shadow: none !important;
+      border: none !important;
+      outline: none !important;
+      transform: none !important;
+      opacity: 1 !important;
+      -webkit-tap-highlight-color: transparent !important;
+    }
+
+    .header-back-btn {
+      width: 26px !important;
+      height: 26px !important;
+      border-radius: 0 !important;
+      background: none !important;
+      border: none !important;
+      color: #2D2D2D !important;
+      cursor: pointer;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 0 !important;
+      box-shadow: none !important;
+      outline: none !important;
+      transition: none !important;
+      -webkit-tap-highlight-color: transparent !important;
+      -webkit-appearance: none !important;
+    }
+
+    .header-back-btn svg {
+      stroke: #2D2D2D !important;
+      fill: none !important;
+      width: 14px !important;
+      height: 14px !important;
+    }
+
+    .header-back-btn svg polyline {
+      stroke: #2D2D2D !important;
+    }
+
+    .header-back-btn:hover,
+    .header-back-btn:active,
+    .header-back-btn:focus {
+      background: none !important;
+      background-color: transparent !important;
+      box-shadow: none !important;
+      border: none !important;
+      outline: none !important;
+      transform: none !important;
+      opacity: 1 !important;
+      -webkit-tap-highlight-color: transparent !important;
+    }
+
+    /* Settings Dropdown Styles */
+    .settings-container {
+      position: relative !important;
+      top: auto !important;
+      right: auto !important;
+      left: auto !important;
+      z-index: 10000 !important;
+      width: 40px !important;
+      margin: 0 !important;
+      display: flex !important;
+      justify-content: flex-end !important;
+      pointer-events: auto !important;
+    }
+
+    .settings-btn {
+      background: transparent !important;
+      border: none !important;
+      outline: none !important;
+      -webkit-outline: none !important;
+      box-shadow: none !important;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 !important;
+      gap: 5px;
+      width: auto !important;
+      height: auto !important;
+      margin: 0 !important;
+      transition: none !important;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent !important;
+      -webkit-touch-callout: none !important;
+      user-select: none !important;
+      -webkit-user-select: none !important;
+      -moz-user-select: none !important;
+      -webkit-user-drag: none !important;
+      -webkit-appearance: none !important;
+      appearance: none !important;
+    }
+
+    .settings-btn:focus {
+      outline: none !important;
+      box-shadow: none !important;
+    }
+
+    .settings-btn:active {
+      outline: none !important;
+      box-shadow: none !important;
+    }
+
+    .hamburger-line {
+      width: 24px;
+      height: 2px;
+      background-color: #555 !important;
+      border-radius: 1px;
+      transition: none !important;
+      user-select: none !important;
+      -webkit-user-select: none !important;
+      -moz-user-select: none !important;
+      pointer-events: none !important;
+      display: block !important;
+      flex-shrink: 0 !important;
+    }
+
+    .settings-btn {
+      transform: none !important;
+      opacity: 1 !important;
+    }
+    
+    .settings-btn:hover {
+      transform: none !important;
+      opacity: 1 !important;
+    }
+    
+    .settings-btn:hover .hamburger-line {
+      background-color: #555 !important;
+      opacity: 1 !important;
+    }
+    
+    .settings-btn:active {
+      transform: none !important;
+      opacity: 1 !important;
+    }
+    
+    .settings-btn:focus {
+      outline: none !important;
+      -webkit-outline: none !important;
+      box-shadow: none !important;
+      transform: none !important;
+      opacity: 1 !important;
+      -webkit-appearance: none !important;
+      background: transparent !important;
+      border: none !important;
+    }
+
+    .settings-btn:focus-visible {
+      outline: none !important;
+      -webkit-outline: none !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      border: none !important;
+    }
+    
+    .settings-btn:active .hamburger-line {
+      background-color: #555 !important;
+      opacity: 1 !important;
+    }
+
+    .settings-btn::selection,
+    .hamburger-line::selection {
+      background: transparent !important;
+      color: inherit !important;
+    }
+
+    .settings-btn::-moz-selection,
+    .hamburger-line::-moz-selection {
+      background: transparent !important;
+      color: inherit !important;
+    }
+
+    .settings-dropdown {
+      position: absolute;
+      top: 35px;
+      right: 0;
+      left: auto;
+      background: white;
+      border-radius: 12px;
+      padding: 15px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+      border: none;
+      min-width: 180px;
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 9999;
+      white-space: nowrap;
+    }
+
+    .settings-dropdown.show {
+      max-height: 500px;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .customize-btn {
+      width: 100%;
+      padding: 12px 16px;
+      background: #F7941D;
+      border: none;
+      color: white;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      font-family: 'Quicksand', sans-serif;
+    }
+
+    .customize-btn:hover {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .theme-options {
+      display: none;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: nowrap;
+      margin-top: 15px;
+    }
+
+    .theme-options.show {
+      display: flex;
+    }
+
+    .theme-option {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 3px solid rgba(0,0,0,0.1);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      flex-shrink: 0;
+    }
+
+    .theme-pink {
+      background: #F7941D;
+    }
+
+    .theme-blue {
+      background: linear-gradient(135deg, #6B9DC2, #A4C8E1);
+    }
+
+    .theme-green {
+      background: linear-gradient(135deg, #7FB069, #A8D5A8);
+    }
+
+    .theme-yellow {
+      background: linear-gradient(135deg, #F2C85B, #F9E79F);
+    }
+
+    .theme-option:hover {
+      transform: scale(1.15);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .theme-option.active {
+      border-color: #3D3D3D;
+      box-shadow: 0 0 0 2px white, 0 0 0 4px #3D3D3D;
+    }
+
+    /* Prevent transition flashes during page load */
+    .page-loading .section {
+      transition: none !important;
+    }
+    .page-loading * {
+      transition: none !important;
+      animation: none !important;
+    }
+
+  </style>
+  <link rel="stylesheet" href="style.css?cb=1773671300">
+  <style>
+    button#save-ingredient-btn {
+      padding: 4px 22px !important;
+      height: 28px !important;
+      box-sizing: border-box !important;
+      font-size: 13px !important;
+    }
+  </style>
+</head>
+<body class="page-loading">
+  <!-- App Content - single scroll container -->
+  <div class="app-content" id="app-content">
+  
+  <!-- Sticky App Header - inside scroll container so it moves with content during overscroll -->
+  <header class="app-header" id="app-header">
+    <div class="app-header-left">
+      <button id="header-back-btn" class="header-back-btn" style="display: none;" aria-label="Go back" onclick="navigateToSection('meals-section')">
+        <svg viewBox="0 0 24 24" width="18" height="18"><polyline points="15 18 9 12 15 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="header-cancel-btn" class="header-cancel-btn" style="display: none;" aria-label="Cancel" onclick="handleAddMealCancel()">Cancel</button>
+    </div>
+    <h1 class="app-header-title" id="app-header-title">Meals</h1>
+    <button type="button" id="header-add-meal-btn" class="header-add-meal-btn" style="display: none;" aria-label="Add meal" onclick="openMealsActionSheet()">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#F7941D" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+    <div class="settings-container" id="settings-container">
+      <div class="settings-btn" role="button" tabindex="0" aria-label="Settings menu" onclick="toggleSettingsDropdown(event)" onkeydown="if(event.key==='Enter'||event.key===' ')toggleSettingsDropdown(event)">
+        <div class="hamburger-line"></div>
+        <div class="hamburger-line"></div>
+        <div class="hamburger-line"></div>
+      </div>
+      <div id="settings-dropdown" class="settings-dropdown">
+      </div>
+    </div>
+    <button type="button" id="header-save-pill" class="header-save-pill" style="display: none;">
+      <span id="add-meal-text">Save</span>
+      <span id="add-meal-loading" style="display: none;">Saving...</span>
+    </button>
+  </header>
+
+  <!-- Home Section -->
+  <!-- Onboarding Overlay (first launch only) -->
+  <div id="onboarding-overlay" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #F8F8F8; z-index: 9999; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px;">
+    <h2 style="font-size: 28px; color: #2D2D2D; margin-bottom: 15px; font-weight: 700;">Welcome</h2>
+    <p style="color: #666666; font-size: 16px; margin-bottom: 40px; max-width: 300px;">Plan your meals, generate grocery lists, and simplify your week.</p>
+    <button onclick="completeOnboarding()" style="background: #F7941D; color: white; border: none; padding: 18px 50px; font-size: 18px; font-weight: 600; border-radius: 30px; cursor: pointer; font-family: 'Quicksand', sans-serif; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15); transition: all 0.3s ease;">
+      Get Started
+    </button>
+  </div>
+
+  <!-- Home section removed - kept for backwards compatibility with quick actions -->
+  <div id="home-section" class="section home-section" style="display: none;">
+    <!-- Quick Actions View (legacy - no longer used as main screen) -->
+    <div id="home-quick-actions-view" style="display: none; padding: 20px; height: calc(100vh - 80px); height: calc(100dvh - 80px); box-sizing: border-box;">
+      <div class="section-header">
+        <h2>What would you like to do?</h2>
+        <hr class="section-header-divider">
+      </div>
+      
+      <div class="home-actions-grid">
+        <button onclick="quickActionAddMeal()" class="home-action-card">
+          <div class="home-action-icon">&#9998;</div>
+          <span class="home-action-label">Add a Meal</span>
+        </button>
+        
+        <button onclick="quickActionGenerateMeals()" class="home-action-card secondary">
+          <div class="home-action-icon">&#9733;</div>
+          <span class="home-action-label">Generate Meals</span>
+        </button>
+        
+        <button onclick="quickActionViewGroceryList()" class="home-action-card secondary">
+          <div class="home-action-icon">&#9776;</div>
+          <span class="home-action-label">Grocery List</span>
+        </button>
+        
+        <button onclick="quickActionAddGroceries()" class="home-action-card">
+          <div class="home-action-icon">&#43;</div>
+          <span class="home-action-label">Add Items</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Meals Section -->
+  <div id="meals-section" class="section">
+    <div class="section-content">
+      <div class="section-header">
+        <h2>Meals</h2>
+        <hr class="section-header-divider">
+      </div>
+
+      <!-- Hidden file inputs for recipe upload -->
+      <input type="file" id="recipe-photo-input" accept="image/*" multiple style="display: none;" onchange="handleRecipePhotoUpload(event)">
+      <input type="file" id="recipe-camera-input" accept="image/*" capture="environment" style="display: none;" onchange="handleRecipePhotoUpload(event)">
+
+      <!-- Custom Photo Source Modal -->
+      <div id="photo-source-modal" class="photo-source-overlay" onclick="closePhotoSourceModal(event)">
+        <div class="photo-source-card" onclick="event.stopPropagation()">
+          <div class="photo-source-title">Add Photo</div>
+          <div class="photo-source-list">
+            <div class="photo-source-row" onclick="selectPhotoSource('library')">
+              <div class="photo-source-icon">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#F7941D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              </div>
+              <span class="photo-source-label">Photo Library</span>
+              <svg class="photo-source-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#C7C7CC" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="photo-source-row" onclick="selectPhotoSource('camera')">
+              <div class="photo-source-icon">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#F7941D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              </div>
+              <span class="photo-source-label">Take Photo</span>
+              <svg class="photo-source-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#C7C7CC" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="photo-source-row" onclick="selectPhotoSource('files')">
+              <div class="photo-source-icon">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#F7941D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              </div>
+              <span class="photo-source-label">Choose Files</span>
+              <svg class="photo-source-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#C7C7CC" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+          <button class="photo-source-cancel" onclick="closePhotoSourceModal()">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Meals Display -->
+      <div class="meals-display">
+        <div class="meals-header">
+          <div class="meals-filter-row">
+            <div class="meals-search-wrap">
+              <svg class="meals-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#bbb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="meals-search-input" placeholder="Search meals..." oninput="filterMealsBySearch(this.value)">
+            </div>
+            <div class="meals-filter">
+              <div class="sort-pill" onclick="document.getElementById('meals-sort-filter').focus(); document.getElementById('meals-sort-filter').click();">
+                <span class="sort-pill-text" id="sort-pill-text">Recent</span>
+                <svg class="sort-pill-chevron" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#aaa" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+              <select id="meals-sort-filter" class="sort-pill-select" onchange="changeMealSort(this.value)">
+                <option value="recent" selected>Recent</option>
+                <option value="default">Favourites First</option>
+                <option value="cheapest">Cheapest</option>
+                <option value="quickest">Quickest</option>
+                <option value="alphabetical">A-Z</option>
+                <option value="newest">Newest</option>
+                <option value="oldest">Oldest</option>
+              </select>
+            </div>
+          </div>
+          <div class="meals-filter-chips" id="meals-filter-chips">
+            <span class="meals-chip active" data-chip="all" onclick="setMealChip('all')">All</span>
+            <span class="meals-chip" data-chip="favourites" onclick="setMealChip('favourites')">Favourites</span>
+            <span class="meals-chip" data-chip="quick" onclick="setMealChip('quick')">Quick (&lt;20m)</span>
+            <span class="meals-chip" data-chip="budget" onclick="setMealChip('budget')">Budget</span>
+          </div>
+        </div>
+        <div class="meals-count" id="meals-count"></div>
+        <div id="meals-grid" class="meals-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Meal Section (full-page form) -->
+  <div id="add-meal-section" class="section">
+    <div class="section-content add-meal-page">
+
+      <div class="add-meal-form-wrapper">
+        <form id="custom-meal-form">
+
+          <div class="ios-title-row">
+            <input type="text" id="meal-name-input" class="ios-title-input" placeholder="Title" required autocomplete="off" maxlength="50">
+          </div>
+
+          <div class="ios-group">
+            <div class="ios-row ios-row-select" onclick="toggleCookTimeSelect()">
+              <span class="ios-row-label">Cook Time</span>
+              <div class="ios-row-right">
+                <span class="ios-row-value" id="meal-cooktime-value">-</span>
+                <svg class="ios-chevron" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#C7C7CC" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </div>
+              <select id="meal-cooktime-select" class="ios-hidden-select" onchange="updateCookTimeValue(this)">
+                <option value="" selected>-</option>
+                <option value="5">5 mins</option>
+                <option value="10">10 mins</option>
+                <option value="15">15 mins</option>
+                <option value="20">20 mins</option>
+                <option value="25">25 mins</option>
+                <option value="30">30 mins</option>
+                <option value="45">45 mins</option>
+                <option value="60">1 hour</option>
+                <option value="90">1.5 hours</option>
+                <option value="120">2 hours</option>
+              </select>
+            </div>
+            <div class="ios-separator"></div>
+            <div class="ios-row ios-row-select" onclick="toggleServingsSelect()">
+              <span class="ios-row-label">Servings</span>
+              <div class="ios-row-right">
+                <span class="ios-row-value" id="meal-servings-value">2</span>
+                <svg class="ios-chevron" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#C7C7CC" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </div>
+              <select id="meal-servings-select" class="ios-hidden-select" onchange="updateServingsValue(this)">
+                <option value="1">1</option>
+                <option value="2" selected>2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="8">8</option>
+                <option value="10">10</option>
+                <option value="12">12</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="ios-ingredient-group">
+            <div id="ingredient-chips" class="ios-ingredient-list"></div>
+            <div class="ios-add-ingredient-row">
+              <input type="text" id="meal-ingredients-input" class="ios-flat-input" placeholder="Add ingredient" autocomplete="off">
+              <button type="button" class="ios-add-btn" onclick="addIngredientChip()" aria-label="Add ingredient">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#F7941D" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="ios-instruction-group">
+            <div id="instruction-steps" class="ios-instruction-list"></div>
+            <div class="ios-add-instruction-row">
+              <input type="text" id="meal-instruction-input" class="ios-flat-input" placeholder="Add a step..." autocomplete="off">
+              <button type="button" class="ios-add-btn" onclick="addInstructionStep()" aria-label="Add step">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#F7941D" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="ios-group">
+            <div class="ios-row ios-textarea-row">
+              <textarea id="meal-notes-input" class="ios-textarea" placeholder="Notes" rows="1" oninput="autoResizeNotesTextarea()" onfocus="setTimeout(function(){document.getElementById('meal-notes-input').scrollIntoView({behavior:'smooth',block:'center'})},350)"></textarea>
+            </div>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recipe Detail Section - fixed header with scrollable content -->
+  <div id="recipe-detail-section" class="section">
+    <!-- Fixed Recipe Header (title, meta, tabs) - does NOT scroll -->
+    <div id="recipe-fixed-header">
+      <!-- Back button + title row -->
+      <div class="recipe-back-row">
+        <button class="recipe-back-btn" onclick="navigateToSection('meals-section')" aria-label="Go back">
+          <svg viewBox="0 0 24 24" width="18" height="18"><polyline points="15 18 9 12 15 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div id="recipe-title-row">
+          <h2 id="recipe-title"></h2>
+          <span class="recipe-title-edit-icon" onclick="startEditRecipeTitle()" title="Edit name">
+            <svg viewBox="0 0 24 24" width="14" height="14">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+            </svg>
+          </span>
+        </div>
+      </div>
+
+      <div id="recipe-header">
+      </div>
+
+      <img id="recipe-image" src="" alt="Recipe image" style="display: none;">
+      <div id="recipe-meta">
+        <div class="meta-dropdown" id="cooking-time-dropdown">
+          <svg class="meta-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 12"/></svg>
+          <span id="recipe-cooking-time">30 mins</span>
+          <svg class="dropdown-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          <div class="dropdown-menu" id="cooking-time-menu"></div>
+        </div>
+        <span class="meta-separator">•</span>
+        <div class="meta-dropdown" id="servings-dropdown">
+          <svg class="meta-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>
+          <span id="recipe-servings-display">2 servings</span>
+          <svg class="dropdown-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          <div class="dropdown-menu" id="servings-menu"></div>
+        </div>
+        <span class="meta-separator">•</span>
+        <button class="meta-timer-btn" id="timer-btn" onclick="openTimerModal()">Timer <svg class="timer-dropdown-arrow" viewBox="0 0 24 24" width="12" height="12"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+
+      <!-- Tab Buttons -->
+      <div id="recipe-tabs">
+        <button class="recipe-tab-btn active" data-tab="ingredients" onclick="switchRecipeTab('ingredients')">Ingredients</button>
+        <button class="recipe-tab-btn" data-tab="instructions" onclick="switchRecipeTab('instructions')">Instructions</button>
+        <button class="recipe-tab-btn" data-tab="notes" onclick="switchRecipeTab('notes')">Notes</button>
+        <button class="recipe-tab-btn" data-tab="nutrition" onclick="switchRecipeTab('nutrition')">Nutrition</button>
+      </div>
+    </div>
+
+    <!-- Scrollable Content Area - only tab content scrolls -->
+    <div id="recipe-scroll-area">
+      <div id="recipe-tab-content-wrapper">
+        <!-- Tab Content: Ingredients -->
+        <div id="recipe-ingredients" class="recipe-tab-content" style="display: block;">
+          <ul id="recipe-ingredients-list"></ul>
+        </div>
+
+        <!-- Tab Content: Instructions -->
+        <div id="recipe-instructions" class="recipe-tab-content" style="display: none;">
+          <ul id="recipe-instructions-list"></ul>
+        </div>
+
+        <!-- Tab Content: Notes -->
+        <div id="recipe-notes" class="recipe-tab-content" style="display: none;">
+          <ul id="recipe-notes-list" style="list-style:none;padding:0;margin:0;"></ul>
+          <div class="recipe-add-row" onclick="addNewNote()">
+            <span class="add-row-icon">+</span><span class="add-row-text" style="color:#F7941D !important;">Add note</span>
+          </div>
+        </div>
+
+        <!-- Tab Content: Nutrition -->
+        <div id="recipe-nutrition" class="recipe-tab-content" style="display: none;">
+          <div class="nutrition-container">
+            <div id="nutrition-result">
+              <div class="nutrition-mode-toggle">
+                <button id="nutrition-mode-per-serving" class="nutrition-mode-btn active" onclick="setNutritionMode('serving')">Per serving</button>
+                <button id="nutrition-mode-whole" class="nutrition-mode-btn" onclick="setNutritionMode('whole')">Whole recipe</button>
+              </div>
+              <div class="nutrition-calories-display">
+                <span id="nutrition-calories-value" class="nutrition-calories-number">—</span>
+                <span id="nutrition-calories-label" class="nutrition-calories-label">Calories per serving</span>
+              </div>
+              <div id="nutrition-macros" class="nutrition-macros" style="display: none;"></div>
+            </div>
+            <button id="calculate-nutrition-btn" onclick="calculateNutrition()" class="nutrition-calculate-btn">Calculate Nutrition</button>
+            <p id="nutrition-unmatched" class="nutrition-note" style="display: none;"></p>
+            <p class="nutrition-disclaimer">Nutrition values are estimates and may vary depending on ingredient brands, preparation methods, and data sources.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generator Section -->
+  <div id="generator-section" class="section">
+    <div class="section-content">
+      <div class="section-header">
+        <h2>Planner</h2>
+        <hr class="section-header-divider">
+      </div>
+
+      <div class="week-start-setting">
+        <label for="week-start-select">Week starts</label>
+        <select id="week-start-select" onchange="setWeekStartDay(parseInt(this.value))">
+          <option value="0">Mon</option>
+          <option value="1">Tue</option>
+          <option value="2">Wed</option>
+          <option value="3">Thu</option>
+          <option value="4">Fri</option>
+          <option value="5">Sat</option>
+          <option value="6">Sun</option>
+        </select>
+        <button class="auto-plan-pill" onclick="openPlannerActionSheet()"><svg width="14" height="14" viewBox="0 0 24 24" fill="#FFE066" stroke="#FFE066" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;vertical-align:-2px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Auto-Plan</button>
+      </div>
+
+      <div id="generated-meals"></div>
+      
+      <div id="custom-meal-planner" style="display: none;">
+        <h3 style="text-align: center; color: #3D3D3D; margin-bottom: 20px;">Plan Your Week</h3>
+        <p style="text-align: center; color: #666666; font-style: italic; margin-bottom: 20px;">Click on any day to choose a meal</p>
+        <div id="custom-week-plan" class="custom-week-plan">
+          <div class="custom-day-slot" data-day="0" onclick="openMealSelectionModal(0)">
+            <div class="day-label">Mon</div>
+            <div class="meal-slot-content">
+              <span class="empty-slot-text">+ Add Meal</span>
+            </div>
+          </div>
+          <div class="custom-day-slot" data-day="1" onclick="openMealSelectionModal(1)">
+            <div class="day-label">Tue</div>
+            <div class="meal-slot-content">
+              <span class="empty-slot-text">+ Add Meal</span>
+            </div>
+          </div>
+          <div class="custom-day-slot" data-day="2" onclick="openMealSelectionModal(2)">
+            <div class="day-label">Wed</div>
+            <div class="meal-slot-content">
+              <span class="empty-slot-text">+ Add Meal</span>
+            </div>
+          </div>
+          <div class="custom-day-slot" data-day="3" onclick="openMealSelectionModal(3)">
+            <div class="day-label">Thu</div>
+            <div class="meal-slot-content">
+              <span class="empty-slot-text">+ Add Meal</span>
+            </div>
+          </div>
+          <div class="custom-day-slot" data-day="4" onclick="openMealSelectionModal(4)">
+            <div class="day-label">Fri</div>
+            <div class="meal-slot-content">
+              <span class="empty-slot-text">+ Add Meal</span>
+            </div>
+          </div>
+          <div class="custom-day-slot" data-day="5" onclick="openMealSelectionModal(5)">
+            <div class="day-label">Sat</div>
+            <div class="meal-slot-content">
+              <span class="empty-slot-text">+ Add Meal</span>
+            </div>
+          </div>
+          <div class="custom-day-slot" data-day="6" onclick="openMealSelectionModal(6)">
+            <div class="day-label">Sun</div>
+            <div class="meal-slot-content">
+              <span class="empty-slot-text">+ Add Meal</span>
+            </div>
+          </div>
+        </div>
+        <div style="display: flex; gap: 15px; justify-content: center; margin-top: 25px; flex-wrap: wrap;">
+          <button class="btn-generate" onclick="finishCustomMealPlan()" style="background: #F7941D; max-width: 200px;">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grocery List Section -->
+  <div id="grocery-section" class="section">
+    <div class="section-content">
+      <div class="section-header">
+        <h2>Grocery List</h2>
+        <hr class="section-header-divider">
+      </div>
+
+      <ul id="grocery-list" class="simple-grocery-list"></ul>
+      <p id="clear-all-grocery-btn" onclick="clearAllGroceryItems()" style="text-align: center; color: #CC4444; font-size: 12px; font-weight: 500; font-family: 'Quicksand', sans-serif; margin: 6px 0 0 0; cursor: pointer; letter-spacing: 0.01em;">Clear List</p>
+    </div>
+  </div>
+
+  <!-- Recipe Back Button (outside section for fixed positioning) -->
+  <div class="back-button-container" id="recipe-back-button" style="display: none;">
+    <button class="back-button" onclick="navigateToSection('meals-section')"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+  </div>
+
+  <!-- Add Meal Back Button -->
+  <div class="back-button-container" id="add-meal-back-button" style="display: none;">
+    <button class="back-button" onclick="navigateToSection('meals-section')"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+  </div>
+
+  <!-- Docked Grocery Add Bar -->
+  <div class="grocery-add-bar" id="grocery-add-bar" style="display: none;" onclick="expandGroceryInput()">
+    <div class="grocery-add-bar-inner">
+      <span class="grocery-add-bar-placeholder">Type item...</span>
+      <div class="grocery-add-bar-icons">
+        <svg class="grocery-add-bar-mic" viewBox="0 0 24 24" width="18" height="18" onclick="event.stopPropagation(); startVoiceInput();">
+          <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z" fill="#C0C0C0"/>
+          <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z" fill="#C0C0C0"/>
+        </svg>
+        <span class="grocery-add-bar-divider"></span>
+        <span class="grocery-add-bar-plus">
+          <svg viewBox="0 0 24 24" width="22" height="22">
+            <circle cx="12" cy="12" r="11" fill="#F7941D"/>
+            <line x1="12" y1="7" x2="12" y2="17" stroke="white" stroke-width="2" stroke-linecap="round"/>
+            <line x1="7" y1="12" x2="17" y2="12" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll to Bottom Button -->
+  <div id="scroll-to-bottom-btn" class="scroll-to-bottom-btn" onclick="scrollGroceryToBottom()" style="display: none;">
+    <svg viewBox="0 0 24 24" width="16" height="16">
+      <polyline points="6 9 12 15 18 9" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span>Scroll to bottom</span>
+  </div>
+
+  <!-- Meal Context Menu (long-press / right-click) -->
+  <div id="meal-context-overlay" class="meal-context-overlay" onclick="closeMealContextMenu()"></div>
+  <div id="meal-context-menu" class="meal-context-menu">
+    <div class="meal-context-item" onclick="contextAddToPlanner()">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#2D2D2D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>Add to Planner</span>
+    </div>
+    <div class="meal-context-separator"></div>
+    <div class="meal-context-item" onclick="contextRenameMeal()">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#2D2D2D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      <span>Rename</span>
+    </div>
+    <div class="meal-context-separator"></div>
+    <div class="meal-context-item meal-context-delete" onclick="contextDeleteMeal()">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#D32F2F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      <span>Delete Meal</span>
+    </div>
+  </div>
+
+  <!-- Meal Planner Day Picker (for Add to Planner context action) -->
+  <div id="planner-day-picker-overlay" class="meal-context-overlay" onclick="closePlannerDayPicker()"></div>
+  <div id="planner-day-picker" class="meal-context-menu planner-day-picker">
+    <div class="planner-day-picker-title">Add to which day?</div>
+    <div id="planner-day-picker-days"></div>
+  </div>
+
+  <!-- Meals Action Sheet (bottom sheet modal) -->
+  <div id="meals-action-sheet-overlay" class="meals-action-sheet-overlay" onclick="closeMealsActionSheet()"></div>
+  <div id="meals-action-sheet" class="meals-action-sheet">
+    <div class="meals-action-sheet-handle"></div>
+    <div class="meals-action-sheet-content">
+      <h3 style="text-align: center; font-family: 'Quicksand', sans-serif; font-size: 16px; font-weight: 700; color: #2D2D2D; margin: 0 0 4px 0;">Add meal options</h3>
+
+      <div class="choice-card" onclick="actionScanRecipePhoto()">
+        <div class="choice-card-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#F7941D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+        </div>
+        <div class="choice-card-text">
+          <span class="choice-card-title">Scan Recipe</span>
+          <span class="choice-card-desc">Extract ingredients and steps from a photo</span>
+        </div>
+        <svg class="choice-card-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#BBBBBB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+
+      <div class="choice-card" onclick="actionPasteRecipe()">
+        <div class="choice-card-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#F7941D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+            <line x1="12" y1="11" x2="12" y2="17"/>
+            <line x1="9" y1="14" x2="15" y2="14"/>
+          </svg>
+        </div>
+        <div class="choice-card-text">
+          <span class="choice-card-title">Paste Recipe</span>
+          <span class="choice-card-desc">Paste text and we'll structure it for you</span>
+        </div>
+        <svg class="choice-card-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#BBBBBB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+
+      <div class="choice-card" onclick="actionPasteLink()">
+        <div class="choice-card-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#F7941D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+        </div>
+        <div class="choice-card-text">
+          <span class="choice-card-title">Import from Website</span>
+          <span class="choice-card-desc">Import a recipe from any website</span>
+        </div>
+        <svg class="choice-card-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#BBBBBB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+
+      <div class="choice-card" onclick="actionAddMealManually()">
+        <div class="choice-card-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#F7941D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+          </svg>
+        </div>
+        <div class="choice-card-text">
+          <span class="choice-card-title">Add Manually</span>
+          <span class="choice-card-desc">Create and customise your own recipe</span>
+        </div>
+        <svg class="choice-card-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#BBBBBB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Planner FAB Container (outside section for fixed positioning) -->
+  <div class="planner-fab-container" id="planner-fab-container" style="display: none;">
+    <div id="planner-fab" class="planner-fab" onclick="openPlannerActionSheet()">
+      <span class="planner-fab-text">Auto-Plan Week</span>
+    </div>
+  </div>
+
+  <!-- Planner Action Sheet (bottom sheet modal) -->
+  <div id="planner-action-sheet-overlay" class="planner-action-sheet-overlay" onclick="closePlannerActionSheet()"></div>
+  <div id="planner-action-sheet" class="planner-action-sheet">
+    <div class="planner-action-sheet-handle"></div>
+    <div class="planner-action-sheet-content">
+      <h3 style="text-align: center; font-family: 'Quicksand', sans-serif; font-size: 16px; font-weight: 700; color: #2D2D2D; margin: 0 0 4px 0;">Generate meal options</h3>
+
+      <div class="choice-card" onclick="actionGenerateWeek()">
+        <div class="choice-card-icon">
+          <svg viewBox="0 0 30 28" width="24" height="22" fill="none" stroke="#F7941D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="1" y="5" width="18" height="18" rx="2" ry="2"/>
+            <line x1="14" y1="3" x2="14" y2="7"/>
+            <line x1="6" y1="3" x2="6" y2="7"/>
+            <line x1="1" y1="11" x2="19" y2="11"/>
+            <path d="M23 1l1 3 3 1-3 1-1 3-1-3-3-1 3-1z" fill="#F7941D" stroke="none"/>
+            <path d="M26 12l0.7 2 2 0.7-2 0.7-0.7 2-0.7-2-2-0.7 2-0.7z" fill="#F7941D" stroke="none" opacity="0.55"/>
+            <path d="M17 2l0.5 1.4 1.4 0.5-1.4 0.5-0.5 1.4-0.5-1.4-1.4-0.5 1.4-0.5z" fill="#F7941D" stroke="none" opacity="0.4"/>
+            <path d="M22 10l0.4 1.1 1.1 0.4-1.1 0.4-0.4 1.1-0.4-1.1-1.1-0.4 1.1-0.4z" fill="#F7941D" stroke="none" opacity="0.3"/>
+          </svg>
+        </div>
+        <div class="choice-card-text">
+          <span class="choice-card-title">Plan My Week</span>
+          <span class="choice-card-desc">Automatically fill all empty days</span>
+        </div>
+        <svg class="choice-card-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#BBBBBB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+
+      <div class="choice-card" onclick="actionGenerateDay()">
+        <div class="choice-card-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="3" y="3" width="18" height="18" rx="3" ry="3" stroke="#F7941D" stroke-width="1.8" transform="rotate(-8 12 12)"/>
+            <circle cx="7.5" cy="7.5" r="1.4" fill="#F7941D"/>
+            <circle cx="16.5" cy="7.5" r="1.4" fill="#F7941D"/>
+            <circle cx="7.5" cy="16.5" r="1.4" fill="#F7941D"/>
+            <circle cx="16.5" cy="16.5" r="1.4" fill="#F7941D"/>
+            <circle cx="12" cy="12" r="1.4" fill="#F7941D"/>
+          </svg>
+        </div>
+        <div class="choice-card-text">
+          <span class="choice-card-title">Pick Tonight's Meal</span>
+          <span class="choice-card-desc">Randomly choose a meal for today</span>
+        </div>
+        <svg class="choice-card-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#BBBBBB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Bulk Delete Action Bar (outside section for fixed positioning like FAB) -->
+  <div class="bulk-action-bar" id="bulkActionBar">
+    <button class="bulk-cancel-btn" onclick="exitSelectionMode()">Cancel</button>
+    <button class="bulk-delete-btn" id="bulkDeleteBtn" onclick="bulkDeleteSelected()" disabled>Delete Selected (0)</button>
+  </div>
+
+  <!-- Overlay to block clicks when input bar is open -->
+  <div id="grocery-input-overlay" class="grocery-input-overlay" onclick="collapseGroceryInput()"></div>
+  
+  <!-- Expandable Input Bar -->
+  <div id="grocery-input-bar" class="grocery-input-bar">
+    <div class="grocery-input-bar-header">
+      <h3>Add Groceries</h3>
+      <button class="grocery-input-bar-close" onclick="collapseGroceryInput()">✕</button>
+    </div>
+    <div class="grocery-input-row">
+      <div class="grocery-input-field-wrapper">
+        <input type="search" id="grocery-quick-input" placeholder="Type item name..." onkeydown="handleGroceryInputKey(event)" oninput="updateInlineAddState()" autocomplete="nope" autocorrect="off" autocapitalize="sentences" spellcheck="false" inputmode="text" name="grocery-item-entry" role="combobox" aria-autocomplete="none">
+        <div class="grocery-input-inline-actions">
+          <button id="grocery-mic-inline" class="grocery-mic-inline" onclick="startVoiceInput()">
+            <svg viewBox="0 0 24 24" width="18" height="18">
+              <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+              <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+            </svg>
+          </button>
+          <button id="grocery-inline-add" class="grocery-inline-add disabled" onclick="addQuickGroceryItem()" disabled>Add</button>
+        </div>
+      </div>
+    </div>
+    <div class="grocery-quick-items-wrapper">
+      <div class="grocery-quick-items-label">Quick Add</div>
+      <div class="grocery-quick-items-sublabel">Recently added</div>
+      <div id="grocery-quick-items" class="grocery-quick-items">
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- Edit Grocery Item Modal -->
+  <div id="edit-grocery-modal" class="grocery-edit-overlay" onclick="closeEditGroceryModal(event)">
+    <div class="edit-grocery-popup" onclick="event.stopPropagation()">
+      <div class="edit-grocery-header">
+        <h3>Edit Item</h3>
+      </div>
+      <div class="edit-grocery-field">
+        <label>Name</label>
+        <input type="text" id="edit-grocery-name" placeholder="Item name">
+      </div>
+      <div class="edit-grocery-source-row" id="edit-grocery-source-row">
+        <span class="edit-grocery-source-label">Generated from</span>
+        <span class="edit-grocery-source-value" id="edit-grocery-source-value">Manual</span>
+      </div>
+      <div class="edit-grocery-field">
+        <label>Quantity</label>
+        <div class="edit-grocery-quantity-row">
+          <input type="number" id="edit-grocery-amount" placeholder="1" min="0" step="any">
+          <select id="edit-grocery-unit">
+            <option value="">none</option>
+            <option value="g">g</option>
+            <option value="kg">kg</option>
+            <option value="ml">ml</option>
+            <option value="L">L</option>
+            <option value="cup">cup</option>
+            <option value="tbsp">tbsp</option>
+            <option value="tsp">tsp</option>
+            <option value="oz">oz</option>
+            <option value="lb">lb</option>
+            <option value="bunch">bunch</option>
+            <option value="can">can</option>
+            <option value="pack">pack</option>
+          </select>
+        </div>
+      </div>
+      <div class="edit-grocery-field">
+        <label>Aisle</label>
+        <select id="edit-grocery-aisle" style="display: block; width: 100%; padding: 12px 14px; font-size: 16px; border: 2px solid #E0E0E0; border-radius: 10px; font-family: 'Quicksand', sans-serif; box-sizing: border-box; background: #F8F8F8; color: #2D2D2D;">
+          <option value="">No aisle</option>
+        </select>
+      </div>
+      <div class="edit-grocery-field">
+        <label>Price</label>
+        <div class="price-input-group">
+          <input type="number" id="edit-grocery-price" placeholder="$0.00" step="0.01" min="0" class="price-input-field">
+          <span class="price-per-label">per</span>
+          <select id="edit-grocery-price-combined" class="price-combined-select" onchange="syncPriceCombined(this, 'edit-grocery-price-per-qty', 'edit-grocery-price-unit')">
+            <option value="1|kg">1 kg</option>
+            <option value="1|L">1 L</option>
+            <option value="1|each">each</option>
+            <option value="1|pack">pack</option>
+            <option value="500|g">500 g</option>
+            <option value="100|g">100 g</option>
+            <option value="500|ml">500 ml</option>
+            <option value="250|ml">250 ml</option>
+            <option value="100|ml">100 ml</option>
+          </select>
+          <input type="hidden" id="edit-grocery-price-per-qty" value="1">
+          <input type="hidden" id="edit-grocery-price-unit" value="kg">
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px; justify-content: center; align-items: center; margin-top: 20px;">
+        <button onclick="saveEditedGroceryItem()" style="padding: 4px 22px; height: 28px; box-sizing: border-box; background: #F7941D; color: white; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; font-family: 'Quicksand', sans-serif; font-size: 13px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15); display: inline-flex; align-items: center;">Save</button>
+        <button onclick="event.stopPropagation(); closeEditGroceryModal()" style="padding: 4px 22px; height: 28px; box-sizing: border-box; background: transparent; color: #888888; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; font-family: 'Quicksand', sans-serif; font-size: 13px; box-shadow: none; display: inline-flex; align-items: center;">Cancel</button>
+      </div>
+      <div id="edit-grocery-delete-section" style="margin-top: 32px; padding-top: 16px; border-top: 1px solid #EEEEEE; text-align: center;">
+        <span onclick="deleteEditedGroceryItem()" style="color: #C62828; font-family: 'Quicksand', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer;">Delete Item</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Price Modal -->
+  <div id="price-modal" class="price-modal">
+    <div class="price-modal-content" onclick="event.stopPropagation()">
+      <h3>How much did this cost?</h3>
+      <input type="number" id="price-input" placeholder="0.00" step="0.01" min="0">
+      <div class="modal-buttons">
+        <button onclick="savePrice()">Save</button>
+        <button onclick="closePriceModal()">Skip</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Aisle Modal -->
+  <div id="aisle-modal" class="price-modal">
+    <div class="price-modal-content" onclick="event.stopPropagation()" style="max-width: 500px;">
+      <h3>Which aisle is this item in?</h3>
+      <input type="text" id="aisle-input" placeholder="e.g., Produce, Dairy, Aisle 1" maxlength="30">
+      <div style="margin: 15px 0;">
+        <p style="font-size: 14px; color: #666666; margin-bottom: 10px;">Quick suggestions:</p>
+        <div id="aisle-suggestions" style="display: flex; flex-wrap: wrap; gap: 8px; max-height: 120px; overflow-y: auto;"></div>
+      </div>
+      <div class="modal-buttons">
+        <button onclick="saveAisle()">Save</button>
+        <button onclick="showAisleManagementModal(); closeAisleModal();" style="background: #F7941D;">Manage Aisles</button>
+        <button onclick="closeAisleModal()">Skip</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Aisle Management Modal -->
+  <div id="aisle-management-modal" class="price-modal">
+    <div class="price-modal-content" onclick="event.stopPropagation()" style="max-width: 600px;">
+      <h3>Manage Store Aisles</h3>
+
+      <div style="margin-bottom: 25px;">
+        <p style="font-size: 14px; color: #666666; margin-bottom: 10px;">Add new aisle:</p>
+        <div style="display: flex; gap: 10px;">
+          <input type="text" id="new-aisle-input" placeholder="e.g., Frozen Foods, Bakery" maxlength="30" style="flex: 1; padding: 10px; border: 1px solid #E0E0E0; border-radius: 15px; font-family: 'Quicksand', sans-serif;">
+          <button onclick="addNewAisle()" style="padding: 10px 15px; background: #F7941D; border: none; color: white; border-radius: 15px; cursor: pointer; font-weight: 600;">Add</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 20px;">
+        <p style="font-size: 14px; color: #666666; margin-bottom: 10px;">Your aisles:</p>
+        <div id="aisle-management-list" style="max-height: 300px; overflow-y: auto; border: 1px solid #E0E0E0; border-radius: 15px; padding: 15px;"></div>
+      </div>
+
+      <div class="modal-buttons">
+        <button onclick="closeAisleManagementModal()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Meal Modal -->
+  <div id="edit-meal-modal" class="price-modal">
+    <div class="price-modal-content" onclick="event.stopPropagation()" style="max-width: 500px;">
+      <h3 id="edit-meal-title">Edit Meal</h3>
+      <div class="form-group" style="margin-bottom: 15px;">
+        <label for="edit-meal-name">Meal Name:</label>
+        <input type="text" id="edit-meal-name" style="width: 100%; padding: 12px; border: 1px solid #E0E0E0; border-radius: 20px; font-family: 'Quicksand', sans-serif;">
+      </div>
+      <div class="form-group" style="margin-bottom: 15px;">
+        <label for="edit-meal-ingredients">Ingredients (separate with commas):</label>
+        <textarea id="edit-meal-ingredients" style="width: 100%; padding: 12px; border: 1px solid #E0E0E0; border-radius: 20px; font-family: 'Quicksand', sans-serif; min-height: 100px; resize: vertical;"></textarea>
+      </div>
+      <div class="form-group" style="margin-bottom: 20px;">
+        <label for="edit-meal-instructions">Instructions (optional):</label>
+        <textarea id="edit-meal-instructions" style="width: 100%; padding: 12px; border: 1px solid #E0E0E0; border-radius: 20px; font-family: 'Quicksand', sans-serif; min-height: 100px; resize: vertical;"></textarea>
+      </div>
+      <div class="modal-buttons" style="display: flex; gap: 10px; justify-content: center; margin-top: 20px;">
+        <button onclick="saveEditedMeal()">Save Changes</button>
+        <button onclick="event.stopPropagation(); closeEditMealModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit All Ingredients Modal -->
+  <div id="edit-all-ingredients-modal" class="price-modal" onclick="if(event.target === this) closeEditAllIngredientsModal()">
+    <div class="price-modal-content" onclick="event.stopPropagation()" style="max-width: 500px; max-height: 80vh; overflow-y: auto;">
+      <h3>Edit Ingredients</h3>
+      <p style="font-size: 0.85rem; color: #666666; margin-bottom: 15px;">One ingredient per line (e.g., "2 chicken breast" or just "salt")</p>
+      <textarea id="edit-all-ingredients-text" style="width: 100%; min-height: 200px; padding: 12px; border: 1px solid #E0E0E0; border-radius: 15px; font-family: 'Quicksand', sans-serif; resize: vertical; box-sizing: border-box;"></textarea>
+      <div class="modal-buttons" style="display: flex; gap: 10px; justify-content: center; margin-top: 20px;">
+        <button onclick="saveAllIngredients()">Save</button>
+        <button onclick="event.stopPropagation(); closeEditAllIngredientsModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Instructions Modal -->
+  <div id="edit-instructions-modal" class="price-modal">
+    <div class="price-modal-content" onclick="event.stopPropagation()" style="max-width: 500px; max-height: 80vh; overflow-y: auto;">
+      <h3>Edit Instructions</h3>
+      <p style="font-size: 0.85rem; color: #666666; margin-bottom: 15px;">One step per line</p>
+      <textarea id="edit-instructions-text" style="width: 100%; min-height: 200px; padding: 12px; border: 1px solid #E0E0E0; border-radius: 15px; font-family: 'Quicksand', sans-serif; resize: vertical; box-sizing: border-box;"></textarea>
+      <div class="modal-buttons" style="margin-top: 15px;">
+        <button onclick="saveInstructions()">Save</button>
+        <button onclick="event.stopPropagation(); closeEditInstructionsModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Notes Modal -->
+  <div id="edit-notes-modal" class="price-modal" onclick="if(event.target === this) closeEditNotesModal()">
+    <div class="price-modal-content" onclick="event.stopPropagation()" style="max-width: 500px; max-height: 80vh; overflow-y: auto;">
+      <h3>Edit Notes</h3>
+      <textarea id="edit-notes-text" style="width: 100%; min-height: 150px; padding: 12px; border: 1px solid #E0E0E0; border-radius: 15px; font-family: 'Quicksand', sans-serif; resize: vertical; box-sizing: border-box;"></textarea>
+      <div class="modal-buttons" style="margin-top: 15px;">
+        <button onclick="saveNotes()">Save</button>
+        <button onclick="event.stopPropagation(); closeEditNotesModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Ingredient Modal -->
+  <div id="edit-ingredient-modal" class="price-modal" onclick="if(event.target === this) closeEditIngredientModal()">
+    <div class="price-modal-content" onclick="event.stopPropagation()" style="max-width: 500px; width: calc(100% - 32px); padding: 24px 20px; background: #FAFAFA; border-radius: 24px;">
+      <h3 id="edit-ingredient-modal-title" style="font-size: 20px; margin: 0 0 20px; color: #2D2D2D; font-weight: 700; text-align: center;">Edit Ingredient</h3>
+      <div class="form-group" style="margin-bottom: 14px;">
+        <label for="edit-ingredient-name" style="display: block; margin-bottom: 6px; font-weight: 600; font-size: 13px; color: #888;">Name</label>
+        <input type="text" id="edit-ingredient-name" style="width: 100% !important; padding: 12px 14px !important; font-size: 15px !important; border: 1px solid #E0E0E0 !important; border-radius: 12px !important; font-family: 'Quicksand', sans-serif; box-sizing: border-box; background: #FFF; color: #2D2D2D; margin-bottom: 0 !important;">
+      </div>
+      <div class="form-group" style="margin-bottom: 14px;">
+        <label for="edit-ingredient-qty" style="display: block; margin-bottom: 6px; font-weight: 600; font-size: 13px; color: #888;">Quantity</label>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <input type="text" id="edit-ingredient-qty" style="flex: 3; min-width: 0; height: 46px; padding: 0 14px !important; font-size: 15px !important; border: 1px solid #E0E0E0 !important; border-radius: 12px !important; font-family: 'Quicksand', sans-serif; box-sizing: border-box; background: #FFF; color: #2D2D2D; margin-bottom: 0 !important;">
+          <select id="edit-ingredient-unit" style="flex: 1; min-width: 0; height: 46px; padding: 0 8px; font-size: 15px; border: 1px solid #E0E0E0; border-radius: 12px; font-family: 'Quicksand', sans-serif; box-sizing: border-box; background: #FFF; color: #2D2D2D;">
+            <option value="">-</option>
+            <option value="g">g</option>
+            <option value="kg">kg</option>
+            <option value="ml">ml</option>
+            <option value="L">L</option>
+            <option value="cup">cup</option>
+            <option value="cups">cups</option>
+            <option value="tbsp">tbsp</option>
+            <option value="tsp">tsp</option>
+            <option value="oz">oz</option>
+            <option value="lb">lb</option>
+            <option value="piece">piece</option>
+            <option value="pieces">pieces</option>
+            <option value="slice">slice</option>
+            <option value="slices">slices</option>
+            <option value="clove">clove</option>
+            <option value="cloves">cloves</option>
+            <option value="bunch">bunch</option>
+            <option value="can">can</option>
+            <option value="jar">jar</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom: 14px;">
+        <label for="edit-ingredient-aisle" style="display: block; margin-bottom: 6px; font-weight: 600; font-size: 13px; color: #888;">Aisle</label>
+        <select id="edit-ingredient-aisle" style="width: 100%; padding: 12px 14px; font-size: 15px; border: 1px solid #E0E0E0; border-radius: 12px; font-family: 'Quicksand', sans-serif; box-sizing: border-box; background: #FFF; color: #2D2D2D;">
+          <option value="">Select Aisle</option>
+          <option value="Produce">Produce</option>
+          <option value="Meat & Seafood">Meat & Seafood</option>
+          <option value="Dairy & Eggs">Dairy & Eggs</option>
+          <option value="Bakery">Bakery</option>
+          <option value="Frozen">Frozen</option>
+          <option value="Pantry">Pantry</option>
+          <option value="Beverages">Beverages</option>
+          <option value="Snacks">Snacks</option>
+          <option value="Condiments & Sauces">Condiments & Sauces</option>
+          <option value="Health & Beauty">Health & Beauty</option>
+          <option value="Household">Household</option>
+          <option value="Aisle 1">Aisle 1</option>
+          <option value="Aisle 2">Aisle 2</option>
+          <option value="Aisle 3">Aisle 3</option>
+          <option value="Aisle 4">Aisle 4</option>
+          <option value="Aisle 5">Aisle 5</option>
+          <option value="Aisle 6">Aisle 6</option>
+          <option value="Aisle 7">Aisle 7</option>
+          <option value="Aisle 8">Aisle 8</option>
+          <option value="Aisle 9">Aisle 9</option>
+          <option value="Aisle 10">Aisle 10</option>
+          <option value="Aisle 11">Aisle 11</option>
+          <option value="Aisle 12">Aisle 12</option>
+          <option value="Aisle 13">Aisle 13</option>
+          <option value="Aisle 14">Aisle 14</option>
+          <option value="Aisle 15">Aisle 15</option>
+        </select>
+      </div>
+      <div id="edit-ingredient-price-group" class="form-group" style="margin-bottom: 6px;">
+        <label for="edit-ingredient-price" style="display: block; margin-bottom: 6px; font-weight: 600; font-size: 13px; color: #888;">Price</label>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div class="price-input-group" style="flex: 0 1 auto; min-width: 0;">
+            <input type="text" inputmode="decimal" id="edit-ingredient-price" placeholder="$0.00" class="price-input-field">
+            <span class="price-per-label">per</span>
+            <select id="edit-ingredient-price-combined" class="price-combined-select" onchange="syncPriceCombined(this, 'edit-ingredient-price-per-qty', 'edit-ingredient-price-unit')">
+              <option value="1|kg">1 kg</option>
+              <option value="1|L">1 L</option>
+              <option value="1|each">each</option>
+              <option value="1|pack">pack</option>
+              <option value="500|g">500 g</option>
+              <option value="100|g">100 g</option>
+              <option value="500|ml">500 ml</option>
+              <option value="250|ml">250 ml</option>
+              <option value="100|ml">100 ml</option>
+            </select>
+            <input type="hidden" id="edit-ingredient-price-per-qty" value="1">
+            <input type="hidden" id="edit-ingredient-price-unit" value="kg">
+          </div>
+          <div id="edit-ingredient-price-source" style="flex-shrink: 0; opacity: 0.5; font-size: 13px; white-space: nowrap;"></div>
+        </div>
+      </div>
+      <div class="modal-buttons" style="display: flex; gap: 10px; justify-content: center; margin-top: 24px;">
+        <button id="save-ingredient-btn" onclick="saveEditedIngredient()" style="padding: 4px 22px; height: 28px; box-sizing: border-box; font-size: 13px;">Save</button>
+        <button onclick="event.stopPropagation(); closeEditIngredientModal()" style="height: 32px; box-sizing: border-box; display: flex; align-items: center; color: #888888; background: transparent; border: none; box-shadow: none;">Cancel</button>
+      </div>
+      <div id="delete-ingredient-btn" class="action-row" role="button" tabindex="0" onclick="deleteEditingIngredient()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();deleteEditingIngredient();}" style="margin-top: 14px;">
+        <span class="action-row-text action-red">Delete Ingredient</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Instruction Modal -->
+  <div id="edit-instruction-modal" class="price-modal" onclick="if(event.target === this) closeEditInstructionModal()">
+    <div class="price-modal-content" onclick="event.stopPropagation()" style="max-width: 500px; padding: 24px 20px; background: #FAFAFA; border-radius: 24px;">
+      <h3 id="edit-instruction-modal-title" style="font-size: 22px; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid #E0E0E0; color: #2D2D2D; font-weight: 700; text-align: center;">Edit Step</h3>
+      <div class="form-group" style="margin-bottom: 20px;">
+        <label for="edit-instruction-text" style="display: block; margin-bottom: 8px; font-weight: 500; font-size: 14px; color: #555;">Instruction</label>
+        <textarea id="edit-instruction-text" rows="6" style="width: 100%; padding: 16px; font-size: 16px; border: 1px solid #E8E8E8; border-radius: 16px; font-family: 'Quicksand', sans-serif; box-sizing: border-box; resize: vertical; min-height: 150px; background: #FFF;"></textarea>
+      </div>
+      <div class="modal-buttons" style="display: flex; gap: 10px; justify-content: center; margin-top: 20px;">
+        <button onclick="saveEditedInstruction()">Save</button>
+        <button onclick="event.stopPropagation(); closeEditInstructionModal()">Cancel</button>
+      </div>
+      <div id="delete-instruction-btn" style="margin-top: 32px; padding-top: 16px; border-top: 1px solid #EEEEEE; text-align: center;">
+        <span onclick="deleteEditingInstruction()" style="color: #C62828; font-family: 'Quicksand', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer;">Delete Step</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Notes Modal -->
+  <div id="edit-single-note-modal" class="price-modal">
+    <div class="price-modal-content" onclick="event.stopPropagation()" style="max-width: 500px; padding: 30px;">
+      <h3 style="font-size: 22px; margin-bottom: 25px;">Edit Notes</h3>
+      <div class="form-group" style="margin-bottom: 25px;">
+        <label for="edit-single-note-text" style="display: block; margin-bottom: 10px; font-weight: 600; font-size: 15px;">Notes:</label>
+        <textarea id="edit-single-note-text" rows="8" style="width: 100%; padding: 16px; font-size: 16px; border: 1px solid #E0E0E0; border-radius: 12px; font-family: 'Quicksand', sans-serif; box-sizing: border-box; resize: vertical; min-height: 200px;"></textarea>
+      </div>
+      <div class="modal-buttons" style="display: flex; gap: 10px; justify-content: center; margin-top: 20px;">
+        <button onclick="saveEditedNote()">Save</button>
+        <button onclick="event.stopPropagation(); closeEditNoteModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scanning Recipe Overlay -->
+  <div id="scan-recipe-overlay" class="scan-overlay">
+    <div class="scan-overlay-card">
+      <button class="scan-close-btn" onclick="closeScanOverlay()">&#x2715;</button>
+      <div class="scan-hero-wrapper">
+        <img src="images/scan-hero.jpeg" alt="Scanning recipe" class="scan-hero-img">
+      </div>
+      <h2 class="scan-title">Scanning Recipe</h2>
+      <p class="scan-subtitle">Extracting ingredients &amp; instructions...</p>
+      <div class="scan-progress-track">
+        <div id="scan-progress-bar" class="scan-progress-fill"></div>
+      </div>
+      <div class="scan-steps">
+        <div id="scan-step-1" class="scan-step active">
+          <div class="scan-step-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          </div>
+          <span>Detecting<br>Text</span>
+        </div>
+        <span class="scan-step-arrow">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </span>
+        <div id="scan-step-2" class="scan-step">
+          <div class="scan-step-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+          </div>
+          <span>Reading<br>Ingredients</span>
+        </div>
+        <span class="scan-step-arrow">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </span>
+        <div id="scan-step-3" class="scan-step">
+          <div class="scan-step-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>
+          </div>
+          <span>Organising<br>Recipe</span>
+        </div>
+      </div>
+      <div class="scan-tip-box">
+        <span class="scan-tip-icon">💡</span>
+        <p><strong>Tip:</strong> Make sure the whole recipe is in frame for best results!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import from Website Modal -->
+  <div id="paste-link-modal" class="price-modal">
+    <div class="price-modal-content" onclick="event.stopPropagation()" style="max-width: 600px; max-height: 90vh; overflow-y: auto; position: relative;">
+      <span onclick="closePasteLinkModal()" style="position: absolute; top: 12px; right: 16px; font-size: 24px; color: #999; cursor: pointer; line-height: 1; z-index: 10;">&#x2715;</span>
+      <h3 style="margin-bottom: 5px;">Import from Website</h3>
+      <p style="font-size: 0.85rem; color: #666666; margin-bottom: 16px;">Paste a URL from any recipe website and we'll extract the recipe for you.</p>
+      
+      <div class="form-group" style="margin-bottom: 16px;">
+        <input type="url" id="paste-link-url" placeholder="https://example.com/recipe" style="width: 100%; padding: 14px; border: 1px solid #E0E0E0; border-radius: 15px; font-family: 'Quicksand', sans-serif; font-size: 14px; box-sizing: border-box;">
+      </div>
+      
+      <div id="paste-link-error" style="display: none; background: #FFF3F0; border: 1px solid #FFCDD2; border-radius: 12px; padding: 12px 16px; margin-bottom: 16px;">
+        <p id="paste-link-error-msg" style="color: #D32F2F; font-size: 13px; margin: 0; font-family: 'Quicksand', sans-serif;">Couldn't extract a recipe from this link. Try pasting the recipe text instead.</p>
+      </div>
+      
+      <div id="paste-link-loading" style="display: none; text-align: center; padding: 20px 0;">
+        <div class="scanning-spinner" style="width: 36px; height: 36px; border: 3px solid #E0E0E0; border-top-color: #F7941D; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 12px;"></div>
+        <p style="color: #666666; font-size: 14px; font-family: 'Quicksand', sans-serif;">Importing recipe...</p>
+      </div>
+      
+      <div class="modal-buttons" id="paste-link-buttons">
+        <button onclick="submitPasteLink()" style="background: #F7941D;">Import Recipe</button>
+        <button onclick="closePasteLinkModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="paste-recipe-section" class="section" style="height: calc(100vh - 70px - var(--bottom-nav-height, 56px)); background: #FFFFFF; overflow: hidden;">
+    <div class="section-content" style="background: #FFFFFF; height: 100%; padding: 0; display: flex; flex-direction: column; overflow: hidden;">
+
+      <textarea id="paste-recipe-text" placeholder="Paste recipe here..." style="width: 100%; flex: 1; padding: 16px; border: none; font-family: 'Quicksand', sans-serif; font-size: 15px; resize: none; box-sizing: border-box; line-height: 1.6; overflow-y: auto; white-space: pre-wrap; overflow-wrap: break-word; background: #FFFFFF; border-radius: 0; outline: none; margin: 0; display: block;" oninput="updatePasteCreateBtn()"></textarea>
+
+      <div id="paste-recipe-error" style="display: none; background: #FFF3F0; border: 1px solid #FFCDD2; border-radius: 12px; padding: 12px 16px; margin: 16px;">
+        <p style="color: #D32F2F; font-size: 13px; margin: 0; font-family: 'Quicksand', sans-serif;">We had trouble reading that recipe. Try pasting the ingredients and steps.</p>
+      </div>
+
+      <div id="paste-recipe-loading" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 9999; background: rgba(255,255,255,0.95); align-items: center; justify-content: center; flex-direction: column;">
+        <div style="width: 40px; height: 40px; border: 3px solid #E0E0E0; border-top-color: #F7941D; border-radius: 50%; animation: smoothSpin 1s cubic-bezier(0.4, 0, 0.2, 1) infinite; margin-bottom: 16px;"></div>
+        <p style="color: #666666; font-size: 15px; font-family: 'Quicksand', sans-serif; font-weight: 600; margin: 0;">Creating...</p>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="recipe-review-modal" class="price-modal">
+    <div class="price-modal-content" onclick="event.stopPropagation()" style="max-width: 600px; max-height: 90vh; overflow-y: auto; position: relative;">
+      <span onclick="showRecipeReviewExitConfirm()" style="position: absolute; top: 12px; right: 16px; font-size: 24px; color: #999; cursor: pointer; line-height: 1; z-index: 10;">&#x2715;</span>
+      <h3 style="margin-bottom: 5px;">Review Extracted Recipe</h3>
+      <p style="font-size: 0.85rem; color: #666666; margin-bottom: 20px;">Check the details below and make any corrections before saving</p>
+      
+      <div id="recipe-review-content" style="display: none;">
+        <div class="form-group" style="margin-bottom: 15px;">
+          <label for="review-recipe-title" style="display: block; margin-bottom: 5px; font-weight: 600;">Recipe Name:</label>
+          <input type="text" id="review-recipe-title" style="width: 100%; padding: 12px; border: 1px solid #E0E0E0; border-radius: 15px; font-family: 'Quicksand', sans-serif; box-sizing: border-box;">
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+          <div class="form-group">
+            <label for="review-recipe-time" style="display: block; margin-bottom: 5px; font-weight: 600;">Cook Time (mins):</label>
+            <input type="number" id="review-recipe-time" min="1" style="width: 100%; padding: 12px; border: 1px solid #E0E0E0; border-radius: 15px; font-family: 'Quicksand', sans-serif; box-sizing: border-box;">
+          </div>
+          <div class="form-group">
+            <label for="review-recipe-servings" style="display: block; margin-bottom: 5px; font-weight: 600;">Servings:</label>
+            <input type="number" id="review-recipe-servings" min="1" max="20" style="width: 100%; padding: 12px; border: 1px solid #E0E0E0; border-radius: 15px; font-family: 'Quicksand', sans-serif; box-sizing: border-box;">
+          </div>
+        </div>
+        
+        <div class="form-group" style="margin-bottom: 15px;">
+          <label for="review-recipe-ingredients" style="display: block; margin-bottom: 5px; font-weight: 600;">Ingredients (one per line):</label>
+          <textarea id="review-recipe-ingredients" style="width: 100%; min-height: 150px; padding: 12px; border: 1px solid #E0E0E0; border-radius: 15px; font-family: 'Quicksand', sans-serif; resize: vertical; box-sizing: border-box;"></textarea>
+        </div>
+        
+        <div class="form-group" style="margin-bottom: 15px;">
+          <label for="review-recipe-instructions" style="display: block; margin-bottom: 5px; font-weight: 600;">Instructions (one step per line):</label>
+          <textarea id="review-recipe-instructions" style="width: 100%; min-height: 150px; padding: 12px; border: 1px solid #E0E0E0; border-radius: 15px; font-family: 'Quicksand', sans-serif; resize: vertical; box-sizing: border-box;"></textarea>
+        </div>
+        
+        <div class="form-group" style="margin-bottom: 20px;">
+          <label for="review-recipe-notes" style="display: block; margin-bottom: 5px; font-weight: 600;">Notes (optional):</label>
+          <textarea id="review-recipe-notes" style="width: 100%; min-height: 80px; padding: 12px; border: 1px solid #E0E0E0; border-radius: 15px; font-family: 'Quicksand', sans-serif; resize: vertical; box-sizing: border-box;"></textarea>
+        </div>
+        
+        <div class="modal-buttons">
+          <button id="save-reviewed-recipe-btn" onclick="saveReviewedRecipe()" style="background: #F7941D;">Save Recipe</button>
+          <button onclick="closeRecipeReviewModal()">Cancel</button>
+        </div>
+      </div>
+      
+      <div id="recipe-review-error" style="display: none; text-align: center; padding: 20px;">
+        <div style="font-size: 40px; margin-bottom: 15px;">😕</div>
+        <p style="color: #E57373; margin-bottom: 15px;" id="recipe-review-error-msg">Something went wrong</p>
+        <button onclick="closeRecipeReviewModal()" style="background: #F7941D; color: white; border: none; padding: 10px 20px; border-radius: 15px; cursor: pointer; font-family: 'Quicksand', sans-serif;">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Meal Selection Modal -->
+  <div id="meal-selection-modal" class="meal-selection-overlay" onclick="closeMealSelectionModal()">
+    <div class="meal-selection-content" onclick="event.stopPropagation()">
+      <div class="sheet-drag-zone">
+        <div class="sheet-handle"></div>
+      </div>
+      <div class="sheet-header">
+        <div class="sheet-header-text">
+          <span class="sheet-title">Choose a Meal</span>
+          <span class="sheet-subtitle" id="meal-selection-subtitle">For Mon</span>
+        </div>
+        <span class="sheet-close" onclick="closeMealSelectionModal()">✕</span>
+      </div>
+      <div class="sheet-search-wrap">
+        <span class="sheet-search-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+        <input type="text" id="meal-search-input" placeholder="Search meals..." oninput="filterMealSelection()">
+      </div>
+      <div class="sheet-chips" id="sheet-chips">
+        <span class="meals-chip active" data-chip="all" onclick="setSheetChip('all')">All</span>
+        <span class="meals-chip" data-chip="favourites" onclick="setSheetChip('favourites')">Favourites</span>
+        <span class="meals-chip" data-chip="quick" onclick="setSheetChip('quick')">Quick (&lt;20m)</span>
+        <span class="meals-chip" data-chip="budget" onclick="setSheetChip('budget')">Budget</span>
+      </div>
+      <div id="meal-selection-list"></div>
+      <div class="meal-selection-footer">
+        <button id="sheet-remove-btn" onclick="setEatingOutForDay()">Remove meal from Monday</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Alert Modal -->
+  <div id="custom-alert-modal" class="custom-alert-modal">
+    <div class="custom-alert-content">
+      <div class="alert-icon" id="alert-icon">ℹ️</div>
+      <h3 id="alert-title">Information</h3>
+      <p id="alert-message">This is a custom alert message.</p>
+      <div class="alert-buttons">
+        <button onclick="closeCustomAlert()" id="alert-ok-btn">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="discard-confirm-modal" class="custom-alert-modal">
+    <div class="custom-alert-content">
+      <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 15px;">
+        <span style="font-size: 20px; line-height: 1;">⚠️</span>
+        <h3 style="margin: 0; color: #3D3D3D; font-size: 22px; font-weight: 600;">Unsaved Changes</h3>
+      </div>
+      <p>You have unsaved changes. Save this meal or discard your edits.</p>
+      <div class="alert-buttons discard-buttons">
+        <button class="discard-btn-save" onclick="saveMealAndClose()">Save Meal</button>
+        <button class="discard-btn-discard" onclick="discardMealForm()">Discard</button>
+        <button class="discard-btn-cancel" onclick="closeDiscardConfirmation()">Keep Editing</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Microphone Permission Modal -->
+  <div id="mic-permission-modal" class="permission-modal">
+    <div class="permission-modal-content">
+      <div class="permission-icon">🎤</div>
+      <h3>Microphone Access</h3>
+      <p>We use the microphone to let you add grocery items by voice.</p>
+      <p class="permission-note">You can add items manually if you prefer not to use voice input.</p>
+      <div class="permission-buttons">
+        <button onclick="proceedWithMicPermission()" class="permission-allow-btn">Allow Microphone</button>
+        <button onclick="closeMicPermissionModal()" class="permission-cancel-btn">Not Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Permission Modal -->
+  <div id="photo-permission-modal" class="permission-modal">
+    <div class="permission-modal-content">
+      <div class="permission-icon">📷</div>
+      <h3>Photo Access</h3>
+      <p>We use photos to extract meals and ingredients for you.</p>
+      <p class="permission-note">You can create meals manually if you prefer not to use photo import.</p>
+      <div class="permission-buttons">
+        <button onclick="proceedWithPhotoPermission()" class="permission-allow-btn">Choose Photo</button>
+        <button onclick="closePhotoPermissionModal()" class="permission-cancel-btn">Not Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Permission Denied Modal -->
+  <div id="permission-denied-modal" class="permission-modal">
+    <div class="permission-modal-content">
+      <div class="permission-icon">⚠️</div>
+      <h3 id="permission-denied-title">Permission Required</h3>
+      <p id="permission-denied-message">Permission was denied.</p>
+      <p class="permission-note" id="permission-denied-note">You can enable this in your device settings.</p>
+      <div class="permission-buttons">
+        <button onclick="closePermissionDeniedModal()" class="permission-allow-btn">Got It</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Timer Modal (Bottom Sheet) -->
+  <div id="timer-modal" class="timer-modal">
+    <div class="timer-modal-backdrop" onclick="closeTimerModal()"></div>
+    <div class="timer-modal-content timer-wheel-content">
+      <div class="timer-wheel-title">Set Timer</div>
+      <div class="timer-wheel-picker">
+        <div class="timer-wheel-highlight"></div>
+        <div class="timer-wheel" id="timer-hours-wheel">
+          <div class="timer-wheel-scroll" id="hours-scroll"></div>
+          <span class="timer-wheel-label">hours</span>
+        </div>
+        <div class="timer-wheel" id="timer-minutes-wheel">
+          <div class="timer-wheel-scroll" id="minutes-scroll"></div>
+          <span class="timer-wheel-label">min</span>
+        </div>
+        <div class="timer-wheel" id="timer-seconds-wheel">
+          <div class="timer-wheel-scroll" id="seconds-scroll"></div>
+          <span class="timer-wheel-label">sec</span>
+        </div>
+      </div>
+      <div class="timer-wheel-footer">
+        <button class="timer-wheel-cancel" onclick="closeTimerModal()">Cancel</button>
+        <button class="timer-wheel-start" id="timer-start-btn" onclick="startTimerFromWheel()">Start</button>
+      </div>
+      <input type="hidden" id="timer-hours" value="0">
+      <input type="hidden" id="timer-minutes" value="0">
+      <input type="hidden" id="timer-seconds" value="0">
+    </div>
+  </div>
+
+  <!-- Floating Timer Pill -->
+  <div id="floating-timer-pill" class="floating-timer-pill" style="display: none;">
+    <span id="floating-timer-time">00:00</span>
+    <div class="floating-timer-controls">
+      <button class="floating-timer-btn" id="floating-pause-btn" onclick="pauseTimer()">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+      </button>
+      <button class="floating-timer-btn" id="floating-resume-btn" onclick="resumeTimer()" style="display: none;">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+      </button>
+      <button class="floating-timer-btn" onclick="resetTimer()">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+  </div>
+
+  </div><!-- End app-content -->
+
+  <!-- Bottom Navigation -->
+  <div id="docked-grocery-btn" style="display:none; position:fixed; bottom:calc(var(--bottom-nav-height, 56px) + 8px); left:0; right:0; z-index:9999; text-align:center; pointer-events:none;">
+    <button onclick="generateGroceryListFromMeals()" style="pointer-events:auto; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:10px 28px; background:#FFFFFF; color:#2D2D2D; border:2px solid #F7941D; border-radius:10px; font-weight:700; cursor:pointer; font-family:'Quicksand',sans-serif; font-size:14px; letter-spacing:0.01em; box-shadow:0 2px 12px rgba(0,0,0,0.08);">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2D2D2D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      <span>+ Add to Grocery List</span>
+    </button>
+  </div>
+  <nav class="bottom-nav" id="bottom-nav">
+    <button class="nav-tab active" data-section="meals-section" onclick="navigateToSection('meals-section')">
+      <svg viewBox="0 0 24 24" width="28" height="28"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z" fill="currentColor"/></svg>
+      <span>Meals</span>
+    </button>
+    <button class="nav-tab" data-section="generator-section" onclick="navigateToSection('generator-section')">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+      <span>Planner</span>
+    </button>
+    <button class="nav-tab" data-section="grocery-section" onclick="navigateToSection('grocery-section')">
+      <svg viewBox="0 0 24 24" width="24" height="24"><circle cx="9" cy="21" r="1" fill="currentColor"/><circle cx="20" cy="21" r="1" fill="currentColor"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      <span>Groceries</span>
+    </button>
+  </nav>
+
+  <script src="supabase-config.js?t=1772009018"></script>
+  <script src="script.js?t=1773671700"></script>
+  <script>
+    requestAnimationFrame(function() {
+      requestAnimationFrame(function() {
+        document.body.classList.remove('page-loading');
+      });
+    });
+  </script>
+</body>
+</html>

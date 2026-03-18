@@ -1,0 +1,131 @@
+
+{
+  "dinner": [
+    {
+      "name": "Spaghetti Bolognese",
+      "ingredients": ["spaghetti", "ground beef", "tomato sauce", "onion", "garlic", "olive oil", "parmesan cheese"],
+      "steps": ["Cook spaghetti according to package directions", "Brown ground beef in large pan", "Add diced onion and garlic, cook until soft", "Add tomato sauce and simmer 20 minutes", "Serve over pasta with cheese"],
+      "dietaryFilters": [],
+      "cookTime": "30 minutes"
+    },
+    {
+      "name": "Grilled Salmon with Asparagus",
+      "ingredients": ["salmon fillet", "asparagus", "lemon", "olive oil", "salt", "pepper", "rice"],
+      "steps": ["Season salmon with salt and pepper", "Grill salmon 6-8 minutes per side", "Steam asparagus until tender", "Cook rice according to package directions", "Serve with lemon wedges"],
+      "dietaryFilters": ["gluten-free"],
+      "cookTime": "25 minutes"
+    },
+    {
+      "name": "Chicken Stir Fry",
+      "ingredients": ["chicken breast", "broccoli", "bell peppers", "carrots", "soy sauce", "garlic", "ginger", "rice"],
+      "steps": ["Cut chicken into strips", "Heat oil in wok or large pan", "Cook chicken until done", "Add vegetables and stir fry 5 minutes", "Add sauce and toss", "Serve over rice"],
+      "dietaryFilters": ["gluten-free"],
+      "cookTime": "20 minutes"
+    },
+    {
+      "name": "Beef Tacos",
+      "ingredients": ["ground beef", "taco shells", "cheese", "lettuce", "tomato", "onion", "lime", "cilantro"],
+      "steps": ["Brown ground beef and season", "Warm taco shells", "Chop vegetables", "Assemble tacos with desired toppings", "Serve with lime wedges"],
+      "dietaryFilters": ["gluten-free"],
+      "cookTime": "15 minutes"
+    },
+    {
+      "name": "Vegetarian Pasta Primavera",
+      "ingredients": ["penne pasta", "zucchini", "bell peppers", "cherry tomatoes", "garlic", "olive oil", "parmesan cheese", "basil"],
+      "steps": ["Cook pasta according to package directions", "Sauté vegetables in olive oil", "Add garlic and cook 1 minute", "Toss vegetables with cooked pasta", "Top with cheese and fresh basil"],
+      "dietaryFilters": ["vegetarian"],
+      "cookTime": "25 minutes"
+    },
+    {
+      "name": "Quinoa Buddha Bowl",
+      "ingredients": ["quinoa", "chickpeas", "sweet potato", "spinach", "avocado", "tahini", "lemon", "olive oil"],
+      "steps": ["Cook quinoa according to package directions", "Roast sweet potato cubes", "Sauté chickpeas with spices", "Make tahini dressing with lemon", "Assemble bowl with all ingredients"],
+      "dietaryFilters": ["vegan", "vegetarian", "gluten-free"],
+      "cookTime": "35 minutes"
+    },
+    {
+      "name": "Mushroom Risotto",
+      "ingredients": ["arborio rice", "mushrooms", "vegetable broth", "onion", "white wine", "parmesan cheese", "butter"],
+      "steps": ["Sauté sliced mushrooms", "Cook diced onion until soft", "Add rice and toast briefly", "Add wine and stir until absorbed", "Gradually add warm broth, stirring constantly", "Finish with cheese and butter"],
+      "dietaryFilters": ["vegetarian", "gluten-free"],
+      "cookTime": "40 minutes"
+    },
+    {
+      "name": "Thai Green Curry",
+      "ingredients": ["chicken thigh", "green curry paste", "coconut milk", "thai basil", "bell peppers", "eggplant", "jasmine rice"],
+      "steps": ["Cook curry paste in pan", "Add thick coconut milk", "Add chicken and cook through", "Add vegetables and simmer", "Finish with remaining coconut milk and basil", "Serve over rice"],
+      "dietaryFilters": ["gluten-free"],
+      "cookTime": "30 minutes"
+    },
+    {
+      "name": "Garlic Lemon Chicken with Greens",
+      "ingredients": ["chicken breast", "garlic", "lemon", "olive oil", "spinach", "green beans"],
+      "steps": ["Slice and pan-fry chicken with garlic and olive oil (6–8 mins)", "Squeeze lemon over chicken", "Sauté greens for 3 mins", "Serve together"],
+      "dietaryFilters": ["gluten-free"],
+      "cookTime": "15 minutes"
+    },
+    {
+      "name": "Speedy Veggie Stir-Fry",
+      "ingredients": ["mixed frozen vegetables", "tofu", "prawns", "soy sauce", "garlic", "cooked rice", "noodles"],
+      "steps": ["Sauté veggies with garlic in olive oil (5 mins)", "Add tofu or prawns, cook another 5 mins", "Stir in soy sauce", "Serve over rice/noodles"],
+      "dietaryFilters": ["vegetarian"],
+      "cookTime": "15 minutes"
+    },
+    {
+      "name": "15-Min Salmon & Couscous",
+      "ingredients": ["salmon fillet", "lemon", "couscous", "rocket", "olive oil"],
+      "steps": ["Pan-fry salmon (3–4 mins each side)", "Pour boiling water over couscous, cover 5 mins", "Toss rocket in olive oil & lemon", "Plate all together"],
+      "dietaryFilters": ["gluten-free"],
+      "cookTime": "15 minutes"
+    },
+    {
+      "name": "Turkey Taco Bowl",
+      "ingredients": ["turkey mince", "taco seasoning", "corn", "black beans", "avocado", "brown rice"],
+      "steps": ["Cook mince with taco seasoning (6–8 mins)", "Heat corn & beans", "Slice avocado", "Serve all over rice in a bowl"],
+      "dietaryFilters": ["gluten-free"],
+      "cookTime": "15 minutes"
+    },
+    {
+      "name": "Egg Fried Rice (Healthy Style)",
+      "ingredients": ["cooked rice", "eggs", "frozen peas", "carrots", "soy sauce", "green onion"],
+      "steps": ["Scramble eggs, then push aside", "Add veggies, then rice", "Stir everything together with soy sauce"],
+      "dietaryFilters": ["vegetarian"],
+      "cookTime": "10 minutes"
+    },
+    {
+      "name": "One-Pan Garlic Shrimp & Broccoli",
+      "ingredients": ["shrimp", "broccoli", "garlic", "olive oil", "lemon", "quinoa", "rice"],
+      "steps": ["Cook broccoli in pan (5 mins)", "Add shrimp & garlic, cook until pink", "Squeeze lemon and serve over quinoa or rice"],
+      "dietaryFilters": ["gluten-free"],
+      "cookTime": "15 minutes"
+    },
+    {
+      "name": "Chicken & Hummus Wraps",
+      "ingredients": ["rotisserie chicken", "grilled chicken breast", "wholemeal wraps", "hummus", "spinach", "cucumber"],
+      "steps": ["Spread hummus on wrap", "Add chicken, spinach, cucumber", "Roll up and toast if desired"],
+      "dietaryFilters": [],
+      "cookTime": "5 minutes"
+    },
+    {
+      "name": "Pesto Chicken Pasta",
+      "ingredients": ["pasta", "shredded chicken", "pesto", "cherry tomatoes", "baby spinach"],
+      "steps": ["Boil pasta (10 mins)", "Stir in pesto, chicken, tomatoes, spinach", "Cook 2 mins until spinach wilts"],
+      "dietaryFilters": [],
+      "cookTime": "15 minutes"
+    },
+    {
+      "name": "Healthy Nachos",
+      "ingredients": ["baked corn chips", "black beans", "tomato", "avocado", "greek yogurt", "shredded cheese"],
+      "steps": ["Layer chips, beans, cheese", "Microwave or bake 3–5 mins", "Top with tomato, avocado & yogurt"],
+      "dietaryFilters": ["vegetarian", "gluten-free"],
+      "cookTime": "10 minutes"
+    },
+    {
+      "name": "5-Min Omelette Dinner",
+      "ingredients": ["eggs", "spinach", "tomato", "feta", "herbs"],
+      "steps": ["Whisk eggs, cook 2–3 mins", "Add fillings, fold over", "Serve with toast or salad"],
+      "dietaryFilters": ["vegetarian", "gluten-free"],
+      "cookTime": "5 minutes"
+    }
+  ]
+}
