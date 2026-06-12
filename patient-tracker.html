@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patient Tracker</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #2563eb;
+      --primary-light: #eff6ff;
+      --primary-dark: #1d4ed8;
+      --success: #16a34a;
+      --success-light: #f0fdf4;
+      --warning: #d97706;
+      --warning-light: #fffbeb;
+      --danger: #dc2626;
+      --danger-light: #fef2f2;
+      --gray-50: #f8fafc;
+      --gray-100: #f1f5f9;
+      --gray-200: #e2e8f0;
+      --gray-300: #cbd5e1;
+      --gray-400: #94a3b8;
+      --gray-500: #64748b;
+      --gray-600: #475569;
+      --gray-700: #334155;
+      --gray-800: #1e293b;
+      --gray-900: #0f172a;
+      --radius: 10px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.08);
+      --shadow: 0 4px 12px rgba(0,0,0,.1);
+      --shadow-lg: 0 8px 24px rgba(0,0,0,.12);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--gray-50);
+      color: var(--gray-800);
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    header svg { flex-shrink: 0; }
+    header h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; }
+    header p  { font-size: .78rem; opacity: .8; margin-top: 1px; }
+
+    /* ── Today banner ── */
+    #today-banner {
+      margin: 16px 20px 0;
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: .875rem;
+      font-weight: 500;
+    }
+    #today-banner.filled  { background: var(--success-light); color: var(--success); border: 1px solid #bbf7d0; }
+    #today-banner.missing { background: var(--warning-light); color: var(--warning); border: 1px solid #fde68a; }
+    #today-banner a { color: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+
+    /* ── Tabs ── */
+    .tabs {
+      display: flex;
+      margin: 16px 20px 0;
+      background: var(--gray-200);
+      border-radius: var(--radius);
+      padding: 4px;
+      gap: 4px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 9px 12px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      font-size: .875rem;
+      font-weight: 600;
+      color: var(--gray-500);
+      cursor: pointer;
+      transition: all .18s;
+    }
+    .tab-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ── Tab content ── */
+    .tab-content { display: none; padding: 16px 20px 40px; }
+    .tab-content.active { display: block; }
+
+    /* ── Cards ── */
+    .card {
+      background: #fff;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--gray-200);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-size: .8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--gray-500);
+      margin-bottom: 14px;
+    }
+
+    /* ── Summary grid ── */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 10px;
+    }
+    .stat-box {
+      background: var(--gray-50);
+      border: 1px solid var(--gray-200);
+      border-radius: 8px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+    .stat-box .val { font-size: 1.6rem; font-weight: 800; color: var(--primary); line-height: 1; }
+    .stat-box .lbl { font-size: .7rem; color: var(--gray-500); margin-top: 4px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+
+    /* ── Period selectors ── */
+    .period-selector {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .period-btn {
+      padding: 5px 12px;
+      border: 1px solid var(--gray-300);
+      border-radius: 20px;
+      background: #fff;
+      font-size: .78rem;
+      font-weight: 600;
+      color: var(--gray-600);
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .period-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* ── Form ── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full { grid-column: 1 / -1; }
+    label { font-size: .78rem; font-weight: 700; color: var(--gray-600); text-transform: uppercase; letter-spacing: .04em; }
+    input[type="date"], input[type="number"] {
+      padding: 9px 12px;
+      border: 1.5px solid var(--gray-300);
+      border-radius: 8px;
+      font-size: .9rem;
+      color: var(--gray-800);
+      background: #fff;
+      transition: border-color .15s;
+      width: 100%;
+      -moz-appearance: textfield;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+    input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+
+    /* ── Validation warning ── */
+    #validation-msg {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: var(--warning-light);
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      color: var(--warning);
+      font-size: .84rem;
+      font-weight: 600;
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: none;
+      font-size: .875rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .15s;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #15803d; }
+    .btn-ghost {
+      background: var(--gray-100);
+      color: var(--gray-600);
+      border: 1px solid var(--gray-200);
+    }
+    .btn-ghost:hover { background: var(--gray-200); }
+    .btn-danger { background: var(--danger-light); color: var(--danger); border: 1px solid #fecaca; font-size: .78rem; padding: 5px 10px; }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* ── History table ── */
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .entry-list { display: flex; flex-direction: column; gap: 10px; }
+    .entry-card {
+      border: 1px solid var(--gray-200);
+      border-radius: 8px;
+      padding: 14px;
+      background: var(--gray-50);
+      transition: border-color .15s;
+    }
+    .entry-card:hover { border-color: var(--primary); }
+    .entry-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .entry-date {
+      font-weight: 800;
+      font-size: .95rem;
+      color: var(--gray-800);
+    }
+    .entry-date .day-label {
+      font-size: .72rem;
+      font-weight: 600;
+      color: var(--gray-400);
+      margin-left: 6px;
+      text-transform: uppercase;
+    }
+    .entry-total {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .entry-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: .72rem;
+      font-weight: 700;
+      background: var(--gray-200);
+      color: var(--gray-600);
+    }
+    .chip.new-pt  { background: #dbeafe; color: #1e40af; }
+    .chip.epc     { background: #dcfce7; color: #166534; }
+    .chip.private { background: #fef9c3; color: #854d0e; }
+    .chip.wcomp   { background: #fce7f3; color: #9d174d; }
+    .chip.mvc     { background: #ede9fe; color: #5b21b6; }
+    .chip.dva     { background: #ffedd5; color: #9a3412; }
+
+    /* ── Daily count list ── */
+    .daily-list { display: flex; flex-direction: column; gap: 8px; }
+    .daily-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: var(--gray-50);
+      border: 1px solid var(--gray-200);
+      border-radius: 8px;
+    }
+    .daily-row .dr-date { font-weight: 700; font-size: .9rem; color: var(--gray-700); }
+    .daily-row .dr-day  { font-size: .72rem; color: var(--gray-400); font-weight: 600; text-transform: uppercase; margin-left: 6px; }
+    .daily-row .dr-count {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 2px 12px;
+      border-radius: 20px;
+    }
+
+    /* ── Chart ── */
+    .chart-wrapper { position: relative; height: 220px; }
+
+    /* ── Empty state ── */
+    .empty-state {
+      text-align: center;
+      padding: 32px 20px;
+      color: var(--gray-400);
+    }
+    .empty-state svg { margin-bottom: 10px; opacity: .4; }
+    .empty-state p { font-size: .9rem; font-weight: 600; }
+
+    /* ── Period breakdown table ── */
+    .breakdown-table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+    .breakdown-table th {
+      text-align: left;
+      padding: 7px 10px;
+      background: var(--gray-100);
+      color: var(--gray-600);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      font-size: .72rem;
+      border-bottom: 1px solid var(--gray-200);
+    }
+    .breakdown-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--gray-100);
+      font-weight: 600;
+    }
+    .breakdown-table tr:last-child td { border-bottom: none; }
+    .breakdown-table .total-row td {
+      font-weight: 800;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    @media (max-width: 480px) {
+      header h1 { font-size: 1.1rem; }
+      .tab-content { padding: 12px 12px 40px; }
+      .card { padding: 14px; }
+      #today-banner { margin: 12px 12px 0; font-size: .82rem; }
+      .tabs { margin: 12px 12px 0; }
+      .form-grid { grid-template-columns: 1fr 1fr; }
+      .summary-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+    <rect width="32" height="32" rx="8" fill="rgba(255,255,255,.2)"/>
+    <path d="M16 7v18M7 16h18" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+  </svg>
+  <div>
+    <h1>Patient Tracker</h1>
+    <p>Daily patient log &amp; analytics</p>
+  </div>
+</header>
+
+<div id="today-banner"></div>
+
+<div class="tabs" role="tablist">
+  <button class="tab-btn" id="tab-btn-0" role="tab" onclick="switchTab(0)">Daily Count</button>
+  <button class="tab-btn active" id="tab-btn-1" role="tab" onclick="switchTab(1)">Detailed Breakdown</button>
+</div>
+
+<!-- ══════════════════════════════════════════
+     TAB 1 – Daily Count
+══════════════════════════════════════════ -->
+<div class="tab-content" id="tab-0">
+
+  <div class="card">
+    <div class="card-title">Summary</div>
+    <div class="summary-grid" id="daily-summary"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Trend – Daily Patient Count</div>
+    <div class="chart-wrapper">
+      <canvas id="trend-chart"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Daily Count History</div>
+    <div class="daily-list" id="daily-list"></div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════
+     TAB 2 – Detailed Breakdown
+══════════════════════════════════════════ -->
+<div class="tab-content active" id="tab-1">
+
+  <!-- Period totals -->
+  <div class="card">
+    <div class="period-selector">
+      <button class="period-btn active" onclick="setPeriod('week', this)">This Week</button>
+      <button class="period-btn" onclick="setPeriod('month', this)">This Month</button>
+      <button class="period-btn" onclick="setPeriod('all', this)">All Time</button>
+    </div>
+    <div id="period-summary"></div>
+  </div>
+
+  <!-- Entry form -->
+  <div class="card">
+    <div class="card-title" id="form-title">Add Entry</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="f-date">Date</label>
+        <input type="date" id="f-date" />
+      </div>
+      <div class="form-group">
+        <label for="f-total">Total Patients</label>
+        <input type="number" id="f-total" placeholder="0" min="0" oninput="validateForm()" />
+      </div>
+      <div class="form-group">
+        <label for="f-new">New Patients</label>
+        <input type="number" id="f-new" placeholder="0" min="0" />
+      </div>
+      <div class="form-group">
+        <label for="f-epc">EPC</label>
+        <input type="number" id="f-epc" placeholder="0" min="0" oninput="validateForm()" />
+      </div>
+      <div class="form-group">
+        <label for="f-private">Private</label>
+        <input type="number" id="f-private" placeholder="0" min="0" oninput="validateForm()" />
+      </div>
+      <div class="form-group">
+        <label for="f-wcomp">Workers Comp</label>
+        <input type="number" id="f-wcomp" placeholder="0" min="0" oninput="validateForm()" />
+      </div>
+      <div class="form-group">
+        <label for="f-mvc">Motor Vehicle</label>
+        <input type="number" id="f-mvc" placeholder="0" min="0" oninput="validateForm()" />
+      </div>
+      <div class="form-group">
+        <label for="f-dva">DVA</label>
+        <input type="number" id="f-dva" placeholder="0" min="0" oninput="validateForm()" />
+      </div>
+    </div>
+    <div id="validation-msg"></div>
+    <div class="form-actions">
+      <button class="btn btn-primary" onclick="saveEntry()" id="save-btn">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M13.5 4.5l-8 8L2 9" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Save Entry
+      </button>
+      <button class="btn btn-ghost" onclick="clearForm()">Clear</button>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="card">
+    <div class="history-header">
+      <div class="card-title" style="margin-bottom:0">Entry History</div>
+      <button class="btn btn-ghost" onclick="exportCSV()">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M7.5 1v9M4 7l3.5 3.5L11 7M1.5 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Export CSV
+      </button>
+    </div>
+    <div class="entry-list" id="entry-list"></div>
+  </div>
+
+</div>
+
+<script>
+/* ════════════════════════════════════════
+   State & persistence
+════════════════════════════════════════ */
+const STORAGE_KEY = 'patientTracker_v1';
+let db = loadDB();
+let editingId = null;
+let activePeriod = 'week';
+let trendChart = null;
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return { entries: [] };
+}
+function saveDB() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+}
+
+/* ════════════════════════════════════════
+   Helpers
+════════════════════════════════════════ */
+const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function todayISO() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function fmtDate(iso) {
+  const [y,m,d] = iso.split('-').map(Number);
+  const dt = new Date(y, m-1, d);
+  return `${d} ${months[m-1].slice(0,3)} ${y}`;
+}
+
+function dayLabel(iso) {
+  const [y,m,d] = iso.split('-').map(Number);
+  const dt = new Date(y, m-1, d);
+  return days[dt.getDay()];
+}
+
+function n(id) { return parseInt(document.getElementById(id).value) || 0; }
+
+function getWeekStart() {
+  const now = new Date();
+  const day = now.getDay(); // 0=Sun
+  const mon = new Date(now);
+  mon.setDate(now.getDate() - ((day + 6) % 7)); // Monday start
+  return mon.toISOString().slice(0,10);
+}
+
+function getMonthStart() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-01`;
+}
+
+function sortedEntries() {
+  return [...db.entries].sort((a,b) => b.date.localeCompare(a.date));
+}
+
+function entriesForPeriod(period) {
+  const all = db.entries;
+  if (period === 'all') return all;
+  const start = period === 'week' ? getWeekStart() : getMonthStart();
+  return all.filter(e => e.date >= start);
+}
+
+/* ════════════════════════════════════════
+   Tabs
+════════════════════════════════════════ */
+function switchTab(idx) {
+  document.querySelectorAll('.tab-content').forEach((el,i) => el.classList.toggle('active', i===idx));
+  document.querySelectorAll('.tab-btn').forEach((el,i) => el.classList.toggle('active', i===idx));
+  if (idx === 0) renderDailyTab();
+}
+
+/* ════════════════════════════════════════
+   Today banner
+════════════════════════════════════════ */
+function renderBanner() {
+  const today = todayISO();
+  const entry = db.entries.find(e => e.date === today);
+  const banner = document.getElementById('today-banner');
+  if (entry) {
+    banner.className = 'filled';
+    banner.innerHTML = `
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 9l2.5 2.5 4.5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Today: <strong>${entry.totalPatients} patients</strong> &nbsp;·&nbsp; ${fmtDate(today)}
+    `;
+  } else {
+    banner.className = 'missing';
+    banner.innerHTML = `
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M9 5v4M9 12v.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      No entry for today (${fmtDate(today)}).
+      <a onclick="switchTab(1); prefillToday()">Add today's data →</a>
+    `;
+  }
+}
+
+function prefillToday() {
+  document.getElementById('f-date').value = todayISO();
+}
+
+/* ════════════════════════════════════════
+   Validation
+════════════════════════════════════════ */
+function validateForm() {
+  const total = n('f-total');
+  const funding = n('f-epc') + n('f-private') + n('f-wcomp') + n('f-mvc') + n('f-dva');
+  const msg = document.getElementById('validation-msg');
+  if (total > 0 && funding > 0 && funding !== total) {
+    msg.style.display = 'block';
+    msg.textContent = `⚠ Funding types total ${funding}, but Total Patients is ${total}. Please check your numbers.`;
+  } else {
+    msg.style.display = 'none';
+  }
+}
+
+/* ════════════════════════════════════════
+   Save / Edit / Delete
+════════════════════════════════════════ */
+function saveEntry() {
+  const date = document.getElementById('f-date').value;
+  if (!date) { alert('Please select a date.'); return; }
+
+  const entry = {
+    id: editingId || Date.now().toString(),
+    date,
+    totalPatients: n('f-total'),
+    newPatients:   n('f-new'),
+    epc:           n('f-epc'),
+    private:       n('f-private'),
+    workersComp:   n('f-wcomp'),
+    motorVehicle:  n('f-mvc'),
+    dva:           n('f-dva'),
+  };
+
+  if (editingId) {
+    const idx = db.entries.findIndex(e => e.id === editingId);
+    if (idx !== -1) db.entries[idx] = entry;
+    editingId = null;
+  } else {
+    // Check for duplicate date
+    const existing = db.entries.findIndex(e => e.date === date);
+    if (existing !== -1) {
+      if (!confirm(`An entry already exists for ${fmtDate(date)}. Replace it?`)) return;
+      db.entries[existing] = { ...entry, id: db.entries[existing].id };
+    } else {
+      db.entries.push(entry);
+    }
+  }
+
+  saveDB();
+  clearForm();
+  renderAll();
+}
+
+function editEntry(id) {
+  const entry = db.entries.find(e => e.id === id);
+  if (!entry) return;
+  editingId = id;
+  document.getElementById('f-date').value = entry.date;
+  document.getElementById('f-total').value = entry.totalPatients || '';
+  document.getElementById('f-new').value   = entry.newPatients || '';
+  document.getElementById('f-epc').value   = entry.epc || '';
+  document.getElementById('f-private').value = entry.private || '';
+  document.getElementById('f-wcomp').value = entry.workersComp || '';
+  document.getElementById('f-mvc').value   = entry.motorVehicle || '';
+  document.getElementById('f-dva').value   = entry.dva || '';
+  document.getElementById('form-title').textContent = 'Edit Entry';
+  document.getElementById('save-btn').textContent = 'Update Entry';
+  validateForm();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.getElementById('f-date').focus();
+}
+
+function deleteEntry(id) {
+  if (!confirm('Delete this entry? This cannot be undone.')) return;
+  db.entries = db.entries.filter(e => e.id !== id);
+  if (editingId === id) { editingId = null; clearForm(); }
+  saveDB();
+  renderAll();
+}
+
+function clearForm() {
+  editingId = null;
+  ['f-date','f-total','f-new','f-epc','f-private','f-wcomp','f-mvc','f-dva'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('validation-msg').style.display = 'none';
+  document.getElementById('form-title').textContent = 'Add Entry';
+  document.getElementById('save-btn').innerHTML = `
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M13.5 4.5l-8 8L2 9" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Save Entry`;
+  prefillToday();
+}
+
+/* ════════════════════════════════════════
+   Period selector
+════════════════════════════════════════ */
+function setPeriod(period, btn) {
+  activePeriod = period;
+  document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderPeriodSummary();
+}
+
+/* ════════════════════════════════════════
+   Render: period summary (Tab 2 top)
+════════════════════════════════════════ */
+function renderPeriodSummary() {
+  const entries = entriesForPeriod(activePeriod);
+  const totals = sumEntries(entries);
+  const label = activePeriod === 'week' ? 'This Week' : activePeriod === 'month' ? 'This Month' : 'All Time';
+  const el = document.getElementById('period-summary');
+
+  if (entries.length === 0) {
+    el.innerHTML = `<p style="color:var(--gray-400);font-size:.85rem;font-weight:600;">No entries for ${label.toLowerCase()}.</p>`;
+    return;
+  }
+
+  el.innerHTML = `
+    <div style="margin-bottom:10px;font-size:.78rem;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:.05em;">${label} — ${entries.length} day${entries.length!==1?'s':''}</div>
+    <table class="breakdown-table">
+      <thead>
+        <tr>
+          <th>Metric</th><th>Total</th><th>Daily Avg</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${[
+          ['Total Patients', totals.totalPatients],
+          ['New Patients',   totals.newPatients],
+          ['EPC',            totals.epc],
+          ['Private',        totals.private],
+          ['Workers Comp',   totals.workersComp],
+          ['Motor Vehicle',  totals.motorVehicle],
+          ['DVA',            totals.dva],
+        ].map(([name, val]) => `
+          <tr>
+            <td>${name}</td>
+            <td><strong>${val}</strong></td>
+            <td>${(val / entries.length).toFixed(1)}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function sumEntries(entries) {
+  return entries.reduce((acc, e) => ({
+    totalPatients: acc.totalPatients + (e.totalPatients||0),
+    newPatients:   acc.newPatients   + (e.newPatients||0),
+    epc:           acc.epc           + (e.epc||0),
+    private:       acc.private       + (e.private||0),
+    workersComp:   acc.workersComp   + (e.workersComp||0),
+    motorVehicle:  acc.motorVehicle  + (e.motorVehicle||0),
+    dva:           acc.dva           + (e.dva||0),
+  }), { totalPatients:0, newPatients:0, epc:0, private:0, workersComp:0, motorVehicle:0, dva:0 });
+}
+
+/* ════════════════════════════════════════
+   Render: entry history (Tab 2 bottom)
+════════════════════════════════════════ */
+function renderEntryList() {
+  const el = document.getElementById('entry-list');
+  const sorted = sortedEntries();
+  if (sorted.length === 0) {
+    el.innerHTML = `
+      <div class="empty-state">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+          <rect x="8" y="4" width="32" height="40" rx="4" stroke="currentColor" stroke-width="2"/>
+          <path d="M16 16h16M16 24h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <p>No entries yet. Add your first entry above.</p>
+      </div>`;
+    return;
+  }
+  el.innerHTML = sorted.map(e => {
+    const funding = (e.epc||0) + (e.private||0) + (e.workersComp||0) + (e.motorVehicle||0) + (e.dva||0);
+    const mismatch = e.totalPatients > 0 && funding > 0 && funding !== e.totalPatients;
+    return `
+      <div class="entry-card">
+        <div class="entry-top">
+          <div>
+            <span class="entry-date">${fmtDate(e.date)}<span class="day-label">${dayLabel(e.date)}</span></span>
+            ${mismatch ? `<span style="color:var(--warning);font-size:.72rem;font-weight:700;margin-left:8px;">⚠ funding mismatch</span>` : ''}
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="entry-total">${e.totalPatients} pts</span>
+            <button class="btn btn-ghost" style="font-size:.72rem;padding:4px 9px;" onclick="editEntry('${e.id}')">Edit</button>
+            <button class="btn btn-danger" onclick="deleteEntry('${e.id}')">Delete</button>
+          </div>
+        </div>
+        <div class="entry-chips">
+          ${e.newPatients   ? `<span class="chip new-pt">New: ${e.newPatients}</span>` : ''}
+          ${e.epc           ? `<span class="chip epc">EPC: ${e.epc}</span>` : ''}
+          ${e.private       ? `<span class="chip private">Private: ${e.private}</span>` : ''}
+          ${e.workersComp   ? `<span class="chip wcomp">WorkComp: ${e.workersComp}</span>` : ''}
+          ${e.motorVehicle  ? `<span class="chip mvc">MVC: ${e.motorVehicle}</span>` : ''}
+          ${e.dva           ? `<span class="chip dva">DVA: ${e.dva}</span>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+/* ════════════════════════════════════════
+   Render: Tab 1 – Daily Count
+════════════════════════════════════════ */
+function renderDailyTab() {
+  renderDailySummary();
+  renderDailyList();
+  renderTrendChart();
+}
+
+function renderDailySummary() {
+  const all = db.entries;
+  const week  = entriesForPeriod('week');
+  const month = entriesForPeriod('month');
+  const el = document.getElementById('daily-summary');
+  el.innerHTML = `
+    <div class="stat-box">
+      <div class="val">${all.reduce((a,e) => a+(e.totalPatients||0),0)}</div>
+      <div class="lbl">All Time</div>
+    </div>
+    <div class="stat-box">
+      <div class="val">${month.reduce((a,e) => a+(e.totalPatients||0),0)}</div>
+      <div class="lbl">This Month</div>
+    </div>
+    <div class="stat-box">
+      <div class="val">${week.reduce((a,e) => a+(e.totalPatients||0),0)}</div>
+      <div class="lbl">This Week</div>
+    </div>
+    <div class="stat-box">
+      <div class="val">${all.length > 0 ? (all.reduce((a,e) => a+(e.totalPatients||0),0) / all.length).toFixed(1) : '—'}</div>
+      <div class="lbl">Daily Avg</div>
+    </div>
+  `;
+}
+
+function renderDailyList() {
+  const el = document.getElementById('daily-list');
+  const sorted = sortedEntries();
+  if (sorted.length === 0) {
+    el.innerHTML = `<div class="empty-state"><p>No data yet. Add entries in the Detailed Breakdown tab.</p></div>`;
+    return;
+  }
+  el.innerHTML = sorted.map(e => `
+    <div class="daily-row">
+      <div>
+        <span class="dr-date">${fmtDate(e.date)}</span>
+        <span class="dr-day">${dayLabel(e.date)}</span>
+      </div>
+      <span class="dr-count">${e.totalPatients}</span>
+    </div>
+  `).join('');
+}
+
+function renderTrendChart() {
+  const canvas = document.getElementById('trend-chart');
+  const sorted = [...db.entries].sort((a,b) => a.date.localeCompare(b.date));
+  const recent = sorted.slice(-30); // last 30 days
+
+  if (trendChart) { trendChart.destroy(); trendChart = null; }
+
+  if (recent.length === 0) {
+    canvas.parentElement.innerHTML = `<div class="empty-state"><p>Add entries to see the trend chart.</p></div>`;
+    return;
+  }
+
+  const labels = recent.map(e => {
+    const [y,m,d] = e.date.split('-');
+    return `${d}/${m}`;
+  });
+  const data = recent.map(e => e.totalPatients||0);
+  const avg = data.reduce((a,b) => a+b, 0) / data.length;
+
+  trendChart = new Chart(canvas, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Patients',
+          data,
+          borderColor: '#2563eb',
+          backgroundColor: 'rgba(37,99,235,.08)',
+          borderWidth: 2,
+          pointBackgroundColor: '#2563eb',
+          pointRadius: data.length > 20 ? 2 : 4,
+          tension: 0.3,
+          fill: true,
+        },
+        {
+          label: 'Average',
+          data: data.map(() => avg),
+          borderColor: '#94a3b8',
+          borderWidth: 1.5,
+          borderDash: [4,4],
+          pointRadius: 0,
+          fill: false,
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => ctx.dataset.label === 'Average'
+              ? `Avg: ${avg.toFixed(1)}`
+              : `${ctx.parsed.y} patients`
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { font: { size: 11 }, color: '#94a3b8', maxRotation: 45 }
+        },
+        y: {
+          beginAtZero: true,
+          grid: { color: '#f1f5f9' },
+          ticks: { font: { size: 11 }, color: '#94a3b8', stepSize: 1 }
+        }
+      }
+    }
+  });
+}
+
+/* ════════════════════════════════════════
+   Export CSV
+════════════════════════════════════════ */
+function exportCSV() {
+  if (db.entries.length === 0) { alert('No entries to export.'); return; }
+  const headers = ['Date','Day','Total Patients','New Patients','EPC','Private','Workers Comp','Motor Vehicle','DVA'];
+  const rows = sortedEntries().map(e => [
+    e.date, dayLabel(e.date), e.totalPatients||0, e.newPatients||0,
+    e.epc||0, e.private||0, e.workersComp||0, e.motorVehicle||0, e.dva||0
+  ]);
+  const csv = [headers, ...rows].map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `patient-tracker-${todayISO()}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/* ════════════════════════════════════════
+   Render all
+════════════════════════════════════════ */
+function renderAll() {
+  renderBanner();
+  renderPeriodSummary();
+  renderEntryList();
+  // Only re-render tab 1 visuals if it's visible (chart needs DOM)
+  if (document.getElementById('tab-0').classList.contains('active')) {
+    renderDailyTab();
+  } else {
+    // Prep data without chart (chart rendered on tab switch)
+    renderDailySummary();
+    renderDailyList();
+  }
+}
+
+/* ════════════════════════════════════════
+   Init
+════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  prefillToday();
+  renderAll();
+});
+</script>
+</body>
+</html>
