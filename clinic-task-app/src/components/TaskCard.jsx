@@ -16,15 +16,15 @@ export default function TaskCard({ task, category, onComplete, onUncomplete, onE
   }
 
   return (
-    <div className={`group flex gap-3 p-3 rounded-xl border transition-all ${
+    <div className={`flex gap-3 p-3 rounded-xl border transition-all ${
       task.completed
         ? 'border-gray-100 bg-gray-50 opacity-60'
-        : 'border-gray-200 bg-white shadow-sm hover:shadow-md'
+        : 'border-gray-200 bg-white shadow-sm'
     }`}>
-      {/* Checkbox */}
+      {/* Checkbox — large tap target on mobile */}
       <button
         onClick={() => task.completed ? onUncomplete(task.id) : onComplete(task.id)}
-        className={`mt-0.5 flex-shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors ${
+        className={`mt-0.5 flex-shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
           task.completed
             ? 'bg-indigo-500 border-indigo-500'
             : 'border-gray-300 hover:border-indigo-400'
@@ -70,36 +70,34 @@ export default function TaskCard({ task, category, onComplete, onUncomplete, onE
           )}
         </div>
 
-        {/* Time */}
         {task.time && (
           <p className="text-xs text-gray-400 mt-0.5">{formatTime(task.time)}</p>
         )}
 
-        {/* Notes */}
         {task.notes && (
           <p className="text-xs text-gray-500 mt-1 leading-relaxed">{task.notes}</p>
         )}
       </div>
 
-      {/* Actions */}
-      <div className="flex items-start gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+      {/* Actions — always visible on mobile, no hover required */}
+      <div className="flex items-start gap-1 flex-shrink-0">
         <button
           onClick={() => onEdit(task)}
-          className="p-1.5 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+          className="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 active:bg-indigo-100 rounded-lg transition-colors"
           title="Edit"
         >
-          <Pencil size={13} />
+          <Pencil size={15} />
         </button>
         <button
           onClick={handleDelete}
-          className={`p-1.5 rounded-lg transition-colors ${
+          className={`p-2 rounded-lg transition-colors ${
             confirming
               ? 'text-red-600 bg-red-50'
-              : 'text-gray-400 hover:text-red-500 hover:bg-red-50'
+              : 'text-gray-400 hover:text-red-500 hover:bg-red-50 active:bg-red-100'
           }`}
-          title={confirming ? 'Click again to confirm' : 'Delete'}
+          title={confirming ? 'Tap again to confirm delete' : 'Delete'}
         >
-          <Trash2 size={13} />
+          <Trash2 size={15} />
         </button>
       </div>
     </div>

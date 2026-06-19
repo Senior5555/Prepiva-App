@@ -67,7 +67,7 @@ export default function App() {
         onOpenCategories={() => setShowCategories(true)}
       />
 
-      <main className="max-w-6xl mx-auto px-6 py-6">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-6 pb-24">
         <Banner tasks={tasks} />
 
         {view === 'agenda' ? (
@@ -80,7 +80,7 @@ export default function App() {
       {/* Floating action button */}
       <button
         onClick={() => setTaskFormState({ initial: null, prefillDate: todayISO() })}
-        className="fixed bottom-8 right-8 w-12 h-12 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full shadow-lg hover:shadow-xl flex items-center justify-center text-xl font-light transition-all"
+        className="fixed bottom-6 right-5 sm:bottom-8 sm:right-8 w-14 h-14 sm:w-12 sm:h-12 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white rounded-full shadow-lg hover:shadow-xl flex items-center justify-center text-2xl font-light transition-all"
         title="New task"
       >
         +

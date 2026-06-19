@@ -22,63 +22,60 @@ export default function Header({
 
   return (
     <header className="bg-white border-b border-gray-100 sticky top-0 z-30">
-      <div className="max-w-6xl mx-auto px-6">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
         {/* Top bar */}
-        <div className="flex items-center justify-between py-4">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-indigo-600 rounded-xl flex items-center justify-center">
+        <div className="flex items-center justify-between py-3">
+          {/* Logo */}
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 bg-indigo-600 rounded-xl flex items-center justify-center flex-shrink-0">
               <CalendarDays size={16} className="text-white" />
             </div>
-            <div>
-              <h1 className="text-base font-bold text-gray-900 leading-none">Clinic Planner</h1>
-              <p className="text-xs text-gray-400 leading-none mt-0.5">Your private, offline workspace</p>
-            </div>
+            <h1 className="text-sm font-bold text-gray-900 leading-none">Clinic Planner</h1>
           </div>
 
-          <div className="flex items-center gap-2">
+          {/* Controls */}
+          <div className="flex items-center gap-1">
             {/* Show/hide completed */}
             <button
               onClick={onToggleCompleted}
               title={showCompleted ? 'Hide completed tasks' : 'Show completed tasks'}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+              className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
             >
-              {showCompleted ? <EyeOff size={14} /> : <Eye size={14} />}
-              <span className="hidden sm:inline">{showCompleted ? 'Hide done' : 'Show done'}</span>
+              {showCompleted ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
 
             {/* Categories */}
             <button
               onClick={onOpenCategories}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+              className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
               title="Manage categories"
             >
-              <Settings size={14} />
-              <span className="hidden sm:inline">Categories</span>
+              <Settings size={18} />
             </button>
 
             {/* View toggle */}
-            <div className="flex bg-gray-100 rounded-xl p-1 gap-1">
+            <div className="flex bg-gray-100 rounded-xl p-1 gap-1 ml-1">
               <button
                 onClick={() => onViewChange('agenda')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-all ${
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg transition-all ${
                   view === 'agenda'
                     ? 'bg-white text-indigo-600 shadow-sm'
                     : 'text-gray-500 hover:text-gray-700'
                 }`}
               >
-                <List size={13} />
-                Agenda
+                <List size={14} />
+                <span className="hidden sm:inline">Agenda</span>
               </button>
               <button
                 onClick={() => onViewChange('calendar')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-all ${
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg transition-all ${
                   view === 'calendar'
                     ? 'bg-white text-indigo-600 shadow-sm'
                     : 'text-gray-500 hover:text-gray-700'
                 }`}
               >
-                <CalendarDays size={13} />
-                Calendar
+                <CalendarDays size={14} />
+                <span className="hidden sm:inline">Calendar</span>
               </button>
             </div>
           </div>
@@ -87,19 +84,19 @@ export default function Header({
         {/* Quick add bar */}
         <div className="pb-3">
           <form onSubmit={handleQuickAdd}>
-            <div className="flex gap-2 items-center bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 focus-within:border-indigo-300 focus-within:ring-2 focus-within:ring-indigo-100 transition-all">
+            <div className="flex gap-2 items-center bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 focus-within:border-indigo-300 focus-within:ring-2 focus-within:ring-indigo-100 transition-all">
               <span className="text-gray-400 text-sm select-none">+</span>
               <input
                 type="text"
                 value={quickTitle}
                 onChange={e => setQuickTitle(e.target.value)}
-                placeholder="Quick add a task and press Enter to save on today..."
-                className="flex-1 bg-transparent text-sm text-gray-800 placeholder-gray-400 focus:outline-none"
+                placeholder="Add a task and press Enter..."
+                className="flex-1 bg-transparent text-sm text-gray-800 placeholder-gray-400 focus:outline-none min-w-0"
               />
               {quickTitle && (
                 <button
                   type="submit"
-                  className="text-xs text-indigo-500 font-medium hover:text-indigo-700 transition-colors"
+                  className="text-xs text-indigo-500 font-medium hover:text-indigo-700 transition-colors flex-shrink-0"
                 >
                   Add
                 </button>
