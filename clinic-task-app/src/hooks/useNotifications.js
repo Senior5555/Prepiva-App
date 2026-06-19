@@ -2,10 +2,13 @@ import { useEffect, useRef, useCallback } from 'react'
 import { storage } from '../data/storage.js'
 import { parseISO } from 'date-fns'
 
+const notificationsSupported = typeof window !== 'undefined' && 'Notification' in window
+
 export function useNotifications(tasks) {
-  const permissionRef = useRef(Notification.permission)
+  const permissionRef = useRef(notificationsSupported ? Notification.permission : 'denied')
 
   const requestPermission = useCallback(async () => {
+    if (!notificationsSupported) return
     if (Notification.permission === 'default') {
       const result = await Notification.requestPermission()
       permissionRef.current = result
@@ -17,6 +20,8 @@ export function useNotifications(tasks) {
   }, [requestPermission])
 
   useEffect(() => {
+    if (!notificationsSupported) return
+
     const interval = setInterval(() => {
       if (Notification.permission !== 'granted') return
 
